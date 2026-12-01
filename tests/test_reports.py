@@ -180,3 +180,40 @@ def test_the_job_queue_works_on_postgres_not_only_sqlite() -> None:
                 connection.execute(text("drop table if exists report_job"))
         finally:
             pg.dispose()
+
+
+def test_the_report_states_rainfall_and_trends_with_significance(engine) -> None:
+    data = content.collect(engine, "ethekwini")
+
+    labels = {label: reading for label, _, _, reading in data.trends}
+    assert "Rainfall" in labels
+    assert labels["Rainfall"] == "not significant"
+    assert labels["Hot days"] == "significant"
+    assert data.rainfall is not None
+
+
+def test_a_ward_report_does_not_invent_climate_trends(engine) -> None:
+    data = content.collect(engine, "ward 75")
+    html = content.render_html(data, run_id="abc123")
+
+    assert data.trends == []
+    assert data.climate_unavailable is not None
+    assert "not per ward" in html
+
+
+def test_the_rendered_pdf_contains_the_trends_reading(engine, tmp_path) -> None:
+    """The HTML is checked above; this checks the document a planner receives."""
+    pypdfium2 = pytest.importorskip("pypdfium2")
+    data = content.collect(engine, "ethekwini")
+    html = content.render_html(data, run_id="abc123")
+
+    try:
+        target = jobs.render_pdf(html, tmp_path / "report.pdf")
+    except jobs.RendererUnavailable as exc:
+        pytest.skip(str(exc))
+
+    document = pypdfium2.PdfDocument(str(target))
+    text = "".join(page.get_textpage().get_text_range() for page in document)
+    assert "Climate trends" in text
+    assert "not significant" in text
+    assert "Pluvial" in text

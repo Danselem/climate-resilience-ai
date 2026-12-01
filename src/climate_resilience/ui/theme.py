@@ -84,6 +84,7 @@ table.grid th {{ text-align: left; font-weight: 500; color: var(--muted);
 table.grid td {{ padding: .4rem; border-bottom: 1px solid #E4E6E1; }}
 table.grid td.num {{ text-align: right; font-variant-numeric: tabular-nums;
   font-family: var(--data); font-size: .8rem; }}
+table.grid td.nowrap, table.grid th.nowrap {{ white-space: nowrap; }}
 
 /* ---- title block --------------------------------------------------- */
 .titleblock {{ border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: .6rem;

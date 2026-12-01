@@ -25,6 +25,12 @@ FLOOD_CAVEAT = (
 
 HEAT_INDICATOR = "hot_days_tmax_ge_35c"
 POPULATION_INDICATOR = "population_count_worldpop"
+RAINFALL_INDICATOR = "annual_precipitation_mm"
+TREND_INDICATORS = (
+    ("hot_days_trend_per_decade", "Hot days"),
+    ("precipitation_trend_per_decade", "Rainfall"),
+    ("dry_days_trend_per_decade", "Longest dry spell"),
+)
 FLOOD_AREA = "flood_exposed_area_pct"
 FLOOD_POPULATION = "flood_exposed_population"
 RETURN_PERIODS = (10, 50, 100)
@@ -37,6 +43,9 @@ class ReportData:
     headline: list[tuple[str, str, str]] = field(default_factory=list)
     flood_rows: list[tuple[str, int, str, str]] = field(default_factory=list)
     heat_rows: list[tuple[int, str]] = field(default_factory=list)
+    rainfall: tuple[int, str] | None = None
+    trends: list[tuple[str, str, str, str]] = field(default_factory=list)
+    climate_unavailable: str | None = None
     rows: list[tuple[str, EvidenceEnvelope]] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
 
@@ -79,6 +88,44 @@ def collect(engine: Engine, scope_query: str) -> ReportData:
     if population.envelopes:
         value = population.envelopes[0].value
         data.headline.append(("Population (WorldPop)", f"{value:,.0f} people", "1 km grid"))
+
+    rainfall = mart_tools.get_indicator(
+        engine, indicator_id=RAINFALL_INDICATOR, scope_id=scope.id
+    )
+    if rainfall.envelopes:
+        latest_rain = max(rainfall.envelopes, key=lambda env: env.period.start)
+        data.rainfall = (latest_rain.period.start.year, f"{latest_rain.value:,.0f} mm")
+        data.headline.append(
+            ("Rainfall", data.rainfall[1], str(data.rainfall[0]))
+        )
+        data.rows.append((rainfall.row_keys[0], latest_rain))
+
+    for indicator_id, label in TREND_INDICATORS:
+        result = mart_tools.get_indicator(
+            engine, indicator_id=indicator_id, scope_id=scope.id
+        )
+        if not result.envelopes:
+            continue
+        envelope = result.envelopes[0]
+        data.rows.append((result.row_keys[0], envelope))
+        if envelope.uncertainty is None:
+            continue
+        low, high = envelope.uncertainty.lower, envelope.uncertainty.upper
+        significant = low > 0 or high < 0
+        data.trends.append(
+            (
+                label,
+                f"{envelope.value:+.2f} {envelope.unit}",
+                f"{low:+.2f} to {high:+.2f}",
+                "significant" if significant else "not significant",
+            )
+        )
+    if not data.trends and not heat.envelopes:
+        data.climate_unavailable = (
+            "Climate series and trends are published for the municipality and "
+            "the five ERA5 grid cells, not per ward: at 0.25° a ward figure "
+            "would describe which grid cell the ward falls in."
+        )
 
     for mechanism in ("riverine", "coastal"):
         for return_period in RETURN_PERIODS:
@@ -173,6 +220,30 @@ def render_html(data: ReportData, *, run_id: str) -> str:
     heat = "".join(
         f"<tr><td>{year}</td><td class='num'>{value}</td></tr>" for year, value in data.heat_rows
     )
+    if data.trends:
+        rows = "".join(
+            f"<tr><td>{escape(label)}</td><td class='num'>{escape(slope)}</td>"
+            f"<td class='num nowrap'>{escape(interval)}</td>"
+            f"<td class='nowrap'>{escape(reading)}</td></tr>"
+            for label, slope, interval, reading in data.trends
+        )
+        trends_block = (
+            "<table class='trends'>"
+            "<colgroup><col style='width:22%'><col style='width:27%'>"
+            "<col style='width:29%'><col style='width:22%'></colgroup>"
+            "<thead><tr><th>Series</th><th class='num'>Sen's slope</th>"
+            "<th class='num'>95% interval</th><th>Reading</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>"
+            "<p class='muted'>Mann–Kendall over complete calendar years; "
+            "a trend is not a forecast and its interval is rank-based.</p>"
+        )
+    elif data.climate_unavailable:
+        trends_block = (
+            f"<p class='muted'>{escape(data.climate_unavailable)}</p>"
+        )
+    else:
+        trends_block = "<p class='muted'>No trend is published for this scope.</p>"
+
     heat_table = (
         "<table><tr><th>Year</th><th class='num'>Days ≥ 35 °C</th></tr>"
         f"{heat}</table>"
@@ -209,6 +280,8 @@ def render_html(data: ReportData, *, run_id: str) -> str:
            margin: 4mm 0; font-size: 9pt; }}
   .appendix {{ font-size: 8pt; }}
   .appendix td, .appendix th {{ padding: 1mm 1.5mm; }}
+  .nowrap {{ white-space: nowrap; }}
+  table.trends td, table.trends th {{ font-size: 8.5pt; }}
   code {{ font-size: 7.5pt; }}
 </style></head>
 <body>
@@ -231,6 +304,9 @@ def render_html(data: ReportData, *, run_id: str) -> str:
 
   <h2>Hot days, last ten complete years</h2>
   {heat_table}
+
+  <h2>Climate trends</h2>
+  {trends_block}
 
   <h2>Limitations</h2>
   <ul>{limitations}</ul>

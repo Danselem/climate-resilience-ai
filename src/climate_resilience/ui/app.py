@@ -30,6 +30,12 @@ HEAT = "hot_days_tmax_ge_35c"
 POPULATION = "population_count_worldpop"
 FLOOD_AREA = "flood_exposed_area_pct"
 FLOOD_POPULATION = "flood_exposed_population"
+RAINFALL = "annual_precipitation_mm"
+TRENDS = (
+    ("hot_days_trend_per_decade", "Hot days"),
+    ("precipitation_trend_per_decade", "Rainfall"),
+    ("dry_days_trend_per_decade", "Longest dry spell"),
+)
 
 EXAMPLES = [
     "Which wards have the largest share of area exposed to a 100-year riverine flood?",
@@ -95,7 +101,7 @@ def _header(scopes: list[tuple[str, str]] | None) -> tuple[str, str]:
         st.markdown(
             "<div class='sheet-head'><div class='brand'>eThekwini climate evidence"
             "<span> · published indicators</span></div>"
-            "<div class='scope-line'>riverine · coastal · heat · population</div></div>",
+            "<div class='scope-line'>flood · heat · rainfall · trends</div></div>",
             unsafe_allow_html=True,
         )
     with picker:
@@ -204,8 +210,10 @@ def _overview(
                 unsafe_allow_html=True,
             )
 
-        st.markdown("<h2 class='sec'>Hot days</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 class='sec'>Climate</h2>", unsafe_allow_html=True)
         heat = api.indicator(HEAT, scope_id=scope_id)
+        rainfall = api.indicator(RAINFALL, scope_id=scope_id)
+        trends = [api.indicator(indicator_id, scope_id=scope_id) for indicator_id, _ in TRENDS]
         if heat.get("envelopes"):
             points = [
                 (envelope["period"]["start"][:4], envelope["value"])
@@ -218,6 +226,15 @@ def _overview(
                 f"daily maximum at or above 35 °C · {len(points)} complete years</div>",
                 unsafe_allow_html=True,
             )
+            st.markdown(_trend_table(trends), unsafe_allow_html=True)
+            if rainfall.get("envelopes"):
+                latest = max(rainfall["envelopes"], key=lambda env: env["period"]["start"])
+                st.markdown(
+                    f"<div class='ev' style='color:{MUTED}; margin-top:.4rem'>"
+                    f"Rainfall {latest['period']['start'][:4]}: "
+                    f"{latest['value']:,.0f} {latest['unit']}</div>",
+                    unsafe_allow_html=True,
+                )
         else:
             st.markdown(
                 "<div class='refusal'><div class='what'>Not published at ward level."
@@ -233,6 +250,41 @@ def _overview(
 
     _limitations(flood, exposed, heat)
     _title_block(api.health(), f"{name} · generated for this session")
+
+
+def _trend_table(trends: list[dict[str, Any]]) -> str:
+    """Slope, interval and a plain reading, derived from the interval.
+
+    Significance is read from the 95% interval excluding zero rather than
+    parsed out of a warning string: the number is structured, the warning is
+    prose.
+    """
+    rows = []
+    for (_indicator_id, label), result in zip(TRENDS, trends, strict=True):
+        envelopes = result.get("envelopes", [])
+        if not envelopes or envelopes[0].get("uncertainty") is None:
+            continue
+        envelope = envelopes[0]
+        low = envelope["uncertainty"]["lower"]
+        high = envelope["uncertainty"]["upper"]
+        significant = low > 0 or high < 0
+        unit = str(envelope["unit"]).replace(" per decade", "")
+        rows.append(
+            "<tr>"
+            f"<td>{escape(label)}</td>"
+            f"<td class='num'>{envelope['value']:+.2f} {escape(unit)}</td>"
+            f"<td class='num nowrap'>{low:+.2f} to {high:+.2f}</td>"
+            f"<td class='nowrap'>{'significant' if significant else 'not significant'}</td>"
+            "</tr>"
+        )
+    if not rows:
+        return ""
+    return (
+        "<table class='grid' style='margin-top:.6rem'>"
+        "<tr><th>Series</th><th class='num'>Per decade</th>"
+        "<th class='num'>95% interval</th><th>Reading</th></tr>"
+        f"{''.join(rows)}</table>"
+    )
 
 
 def _people_for(population: dict[str, Any], mechanism: str) -> float | None:

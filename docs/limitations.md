@@ -88,7 +88,7 @@ output's `quality.warnings`.
 - **48 items, not the 150 the framework asks for.** 48 is enough to detect a
   regression and not enough to claim general accuracy. Expanding it needs more
   authored questions, not more data.
-- **The 48/48 is on a set that has now been seen.** Temperature is pinned at 0
+- **50 of 52, and the set has been seen.** Temperature is pinned at 0
   and the three failure causes behind the previous 42/48 were fixed and
   reproduced. That removes the variance, but it does not remove the risk that
   the gold set is easy: it was written by the same person who built the tools,
@@ -212,7 +212,7 @@ output's `quality.warnings`.
 - **Forty-six years is a short record for a trend**, and the rainfall and
   dry-spell slopes are not significant at p < 0.05. Reporting the slope without
   that would be the exact error this project exists to avoid.
-- **Two gold items fail on model loops.** `heat-metro-2010` and
+- **Two of 52 gold items fail on model loops.** `heat-metro-2010` and
   `dry-spell-trend-metro` abort at the request ceiling: the model repeats a
   successful call instead of concluding. The tools return the right rows — both
   were checked by hand — so this is assistant behaviour, not analysis. Recorded

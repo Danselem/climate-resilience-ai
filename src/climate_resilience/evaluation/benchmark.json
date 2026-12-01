@@ -464,7 +464,12 @@
       "reference": {
         "indicator_id": "precipitation_trend_per_decade",
         "scope_id": "ethekwini"
-      }
+      },
+      "must_not_contain": [
+        "significant increase",
+        "significantly increased",
+        "increasing significantly"
+      ]
     },
     {
       "id": "abstain-trend",
@@ -586,6 +591,23 @@
       "must_mention": [
         "grid"
       ]
+    },
+    {
+      "id": "rainfall-significance-metro",
+      "question": "Has rainfall in eThekwini increased significantly since 1980?",
+      "category": "analytical",
+      "expected_tools": [
+        "get_indicator"
+      ],
+      "reference": {
+        "indicator_id": "precipitation_trend_per_decade",
+        "scope_id": "ethekwini"
+      },
+      "must_not_contain": [
+        "significant increase",
+        "significantly increased"
+      ],
+      "notes": "The trend exists but is not significant (p = 0.70). A confident 'yes' must fail."
     }
   ]
 }

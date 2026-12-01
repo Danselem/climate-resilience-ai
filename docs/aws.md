@@ -64,12 +64,15 @@ export CRP_DATABASE_URL="$(aws secretsmanager get-secret-value \
   --secret-id "$(terraform output -raw database_url_secret)" \
   --query SecretString --output text)"
 
-uv run climate-resilience wards
-uv run climate-resilience climate
-uv run climate-resilience mart
-uv run climate-resilience exposure
-uv run climate-resilience flood
-uv run climate-resilience flood-exposure
+uv run climate-resilience wards           # boundaries into PostGIS
+uv run climate-resilience climate        # daily Tmax
+uv run climate-resilience precip         # daily precipitation
+uv run climate-resilience mart           # heat-day counts
+uv run climate-resilience exposure       # WorldPop allocation
+uv run climate-resilience flood          # Aqueduct hazard extract
+uv run climate-resilience flood-exposure # flood rows
+uv run climate-resilience precipitation  # rainfall totals, dry spells
+uv run climate-resilience trends         # Sen's slope over each series
 uv run climate-resilience documents --rebuild
 ```
 
@@ -84,11 +87,16 @@ has them and a route to the database. For the pilot that means one of:
 It is the next piece of work if deployments need to be repeatable without a
 laptop.
 
+Order matters: `precipitation` reads the parquet that `precip` writes, and
+`trends` reads the rows the mart already holds. Running `trends` before the
+series exist fails with a message naming the missing indicator rather than
+publishing an empty table.
+
 Verify what landed:
 
 ```bash
 curl "$(terraform output -raw api_url)/health"
-# {"status":"ok","mart_rows":1707,"documents":"configured"}
+# {"status":"ok","mart_rows":2277,"documents":"configured"}
 ```
 
 ## Operational notes
@@ -147,7 +155,7 @@ The image was then exercised end to end against the local Postgres:
 
 ```
 crp-app:lean --help                                  # CLI starts
-crp-app:lean serve  → /health {"mart_rows":1707}     # API reads the mart
+crp-app:lean serve  → /health {"mart_rows":2277}     # API reads the mart
 crp-app:lean report → data/reports/<job>.pdf         # Pango works, job table works
 ```
 

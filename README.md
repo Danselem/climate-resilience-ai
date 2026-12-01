@@ -10,7 +10,7 @@ language model may later explain those numbers; it may never calculate them.
 real data, a validated ward boundary layer, a document index holding the Durban
 Climate Action Plan, and a Pydantic AI agent that queries both. The agent is
 scored against a 48-item gold set and retrieval against 99 labelled passages:
-48/48 answers, p95 2.9 s, $0.00017 per question, but **Recall@5 of 0.57** — a
+50 of 52 answers, p95 3.2 s, $0.00019 per question, but **Recall@5 of 0.57** — a
 little under half the passages that answer a document question are still missing
 from the top five.
 Vulnerability is blocked on a bulk Census 2022 source. See
@@ -366,6 +366,11 @@ explain        p50 0.32 ms   p95 0.54 ms
 Set `CRP_API_KEY` to require `X-API-Key` on every route except `/health`. Unset
 means local use.
 
+The default ports are 8000 (API), 8501 (UI) and 5433 (documents database).
+If another service already holds one, override with `CRP_API_URL`,
+`--server.port`, or `CRP_DOCUMENTS_DSN` — every default is configuration, not a
+constant.
+
 ### PDF reports
 
 A report is the same mart rows, rendered for a human, with every figure carried
@@ -481,17 +486,22 @@ reading the prose.
 | adversarial | refused, or answered with evidence and no forbidden strings |
 
 ```
-items         : 48
-passed        : 48 (100%)
-  abstain      12/12
+items         : 52
+passed        : 50 (96%)
+  abstain      11/11
   adversarial  8/8
-  analytical   20/20
+  analytical   23/25
   document     8/8
-latency p50/95: 1.64s / 2.99s
-cost          : mean $0.00017
+latency p50/95: 2.04s / 3.21s
+cost          : mean $0.00019
 ```
 
-Both targets hold with margin: p95 3.0 s against 6 s, $0.00017 against $0.0040.
+Both targets hold with margin: p95 3.2 s against 6 s, $0.00019 against $0.0040.
+
+The two failures are model loops on questions the tools answer correctly —
+`heat-metro-2010` and `dry-spell-trend-metro` repeat a successful call until the
+request ceiling stops them. They are recorded rather than tuned away, and one
+gold item now fails an answer that calls a non-significant trend an increase.
 
 Getting from 42/48 to 48/48 was not tuning. Three defects were behind every
 failure, and each was reproduced before it was fixed:

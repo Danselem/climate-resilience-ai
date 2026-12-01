@@ -478,6 +478,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "playwright" },
+    { name = "pypdfium2" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
@@ -514,6 +515,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "playwright", specifier = ">=1.45" },
+    { name = "pypdfium2", specifier = ">=4" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-cov", specifier = ">=5" },
     { name = "ruff", specifier = ">=0.5" },
