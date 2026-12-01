@@ -398,6 +398,7 @@ def eval_assistant(
                    f"({scored.label_source.split(',')[0]})")
         typer.echo(f"  recall@5    : {scored.recall_at_5}")
         typer.echo(f"  recall@10   : {scored.recall_at_10}")
+        typer.echo(f"  hit@5       : {scored.hit_at_5}")
         typer.echo(f"  mrr         : {scored.mrr}")
         typer.echo(f"  ndcg@5      : {scored.ndcg_at_5}")
         worst = sorted(scored.per_question, key=lambda item: item.ndcg_at_5)[:3]

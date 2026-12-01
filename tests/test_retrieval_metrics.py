@@ -12,6 +12,7 @@ import math
 import pytest
 
 from climate_resilience.evaluation.retrieval import (
+    hit_at_k,
     load_labels,
     ndcg_at_k,
     recall_at_k,
@@ -76,3 +77,9 @@ def test_the_shipped_labels_are_well_formed() -> None:
     assert len(labels) >= 20
     assert all(item.relevant for item in labels)
     assert all(item.question.strip().endswith("?") for item in labels)
+
+
+def test_hit_at_k_asks_whether_any_relevant_passage_was_shown() -> None:
+    assert hit_at_k(["x", "a"], frozenset({"a"}), 5) == 1.0
+    assert hit_at_k(["x", "y"], frozenset({"a"}), 5) == 0.0
+    assert hit_at_k(["x", "x", "x", "x", "x", "a"], frozenset({"a"}), 5) == 0.0

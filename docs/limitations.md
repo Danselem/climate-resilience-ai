@@ -97,10 +97,15 @@ output's `quality.warnings`.
   expected row is found with SQL from the published parameters. That catches a
   tool returning the wrong row; it cannot catch the mart itself being wrong,
   which is `scripts/independent_check.py`'s job.
+- **Re-chunking was tried and made things worse.** 256-token and 512-token
+  merged corpora both lost hit@5 (1.000 → 0.913) and MRR (0.887 → 0.840/0.815).
+  The original corpus is kept; ADR-011 records the numbers. Chunk granularity
+  remains a known weakness with no measured fix yet.
 - **Retrieval quality is measured, and it is still the weakest part.** Recall@5
-  0.57, Recall@10 0.73, MRR 0.89, nDCG@5 0.62 over 23 questions and 99 labelled
-  passages. 43% of the passages that answer a question are missing from the top
-  five. The document items in the answer set only require that the right
+  0.57, Recall@10 0.73, hit@5 1.00, MRR 0.89, nDCG@5 0.62 over 23 questions and
+  99 labelled passages. 43% of the passages that answer a question are missing
+  from the top five, but every question has at least one relevant passage in the
+  top five. The document items in the answer set only require that the right
   document was cited, so they overstate how usable the prose is.
 - **The fusion weight was tuned on the same questions it is reported against.**
   1.0/0.1 beat 1.0/1.0 by seven points of Recall@5, so the direction is not in

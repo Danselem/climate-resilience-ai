@@ -189,3 +189,49 @@ quality:
   index version, rather than mixing models in one index.
 - Ward-level planning documents appear: the municipal default stops being the
   common case and scope extraction should be reviewed.
+
+## Amended: re-chunking was tried and rejected
+
+The 186-chunk corpus was rebuilt twice at finer granularity, on the theory that
+a retrieved passage should be a section rather than a chapter. Both attempts
+were worse, and the corpus was reverted. Measured on the same 23 questions,
+with labels transferred to each corpus by token containment (60% of a new
+chunk's tokens from a passage already judged relevant) and verified at the old
+passage granularity so the labels could not create the result:
+
+| Configuration | Chunks | R@5 | R@10 | hit@5 | MRR | nDCG@5 |
+|---|---|---|---|---|---|---|
+| **512 tokens, no merge (kept)** | 156 | **0.570** | **0.734** | **1.000** | **0.887** | 0.620 |
+| 512 tokens + fragment merge | 129 | 0.560 | 0.681 | 0.913 | 0.840 | **0.624** |
+| 256 tokens + fragment merge | 186 | 0.443 | 0.585 | 0.913 | 0.815 | 0.594 |
+
+`hit@5` was added for this comparison: with a dozen relevant pieces per
+question, recall@5 is capped by arithmetic rather than retrieval quality. It
+asks the question a planner asks — is the answer somewhere in what I was shown.
+The baseline scores 1.000: every one of the 23 questions had a relevant passage
+in the top five before the change.
+
+The two questions that fail at finer granularity are `cap-targets` and
+`cap-city-profile`. Both are answered by several short, adjacent facts (a
+targets table, a set of city statistics) that the 512-token corpus kept in one
+chunk. Splitting them means the query matches one fragment, ranks it below
+unrelated fragments of the same section, and the labelled passage is no longer
+in the top five. The same loss appears when scoring at the *old* passage
+granularity (0.913), so it is the retrieval that got worse, not the labels.
+
+Fragment merging alone did not help either: it removes the 1-word layout
+artefacts, but it also changes which text is embedded together, and nDCG moved
+by 0.004 while everything else fell.
+
+Consequences:
+
+- **The corpus stays at 512 tokens per chunk, unmerged.** The chunker keeps the
+  `all-MiniLM-L6-v2` tokenizer for length bounds even though `bge-base` embeds:
+  both are BERT WordPiece and the 7 chunks that exceed 512 by up to two tokens
+  cost less than the corpus perturbation of switching.
+- **A smaller chunk is not automatically a better chunk** for this corpus
+  shape. The failure mode is not chunk size but questions whose answer is a
+  small block of facts; a reranker or a per-question expansion would address
+  that, and neither is measured yet.
+- The benchmark detected a regression it had no prior for, which is the reason
+  it exists. The attempt cost one day and produced one number worth keeping.

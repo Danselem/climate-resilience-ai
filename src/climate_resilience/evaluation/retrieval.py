@@ -41,6 +41,7 @@ class QuestionMetrics(BaseModel):
     relevant: int
     recall_at_5: float
     recall_at_10: float
+    hit_at_5: float
     mrr: float
     ndcg_at_5: float
     retrieved: list[str] = Field(default_factory=list)
@@ -53,6 +54,7 @@ class RetrievalReport(BaseModel):
     k: int
     recall_at_5: float
     recall_at_10: float
+    hit_at_5: float
     mrr: float
     ndcg_at_5: float
     label_source: str
@@ -90,6 +92,17 @@ def recall_at_k(ranked: list[str], relevant: frozenset[str], k: int) -> float:
     if not relevant:
         return 0.0
     return len(set(ranked[:k]) & relevant) / len(relevant)
+
+
+def hit_at_k(ranked: list[str], relevant: frozenset[str], k: int) -> float:
+    """1.0 when at least one relevant passage is in the top k.
+
+    With fine-grained chunks a question can have a dozen relevant pieces, so
+    recall@5 is capped by arithmetic rather than by retrieval quality. Hit rate
+    asks the question a planner asks: is the answer somewhere in what I was
+    shown?
+    """
+    return 1.0 if set(ranked[:k]) & relevant else 0.0
 
 
 def reciprocal_rank(ranked: list[str], relevant: frozenset[str]) -> float:
@@ -144,6 +157,7 @@ def evaluate(settings: Settings, *, k: int = 10) -> RetrievalReport:
                     relevant=len(item.relevant),
                     recall_at_5=round(recall_at_k(ranked, item.relevant, 5), 3),
                     recall_at_10=round(recall_at_k(ranked, item.relevant, 10), 3),
+                    hit_at_5=round(hit_at_k(ranked, item.relevant, 5), 3),
                     mrr=round(reciprocal_rank(ranked, item.relevant), 3),
                     ndcg_at_5=round(ndcg_at_k(ranked, item.relevant, 5), 3),
                     retrieved=ranked[:k],
@@ -155,6 +169,7 @@ def evaluate(settings: Settings, *, k: int = 10) -> RetrievalReport:
         k=k,
         recall_at_5=_mean(per_question, "recall_at_5"),
         recall_at_10=_mean(per_question, "recall_at_10"),
+        hit_at_5=_mean(per_question, "hit_at_5"),
         mrr=_mean(per_question, "mrr"),
         ndcg_at_5=_mean(per_question, "ndcg_at_5"),
         label_source=(

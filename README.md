@@ -530,10 +530,17 @@ retrieval was run, so they describe the corpus rather than the retriever.
 retrieval     : 23 labelled questions
   recall@5    : 0.57
   recall@10   : 0.734
+  hit@5       : 1.0
   mrr         : 0.887
   ndcg@5      : 0.62
   weakest     : cap-sea-level (0.131), cap-city-profile (0.151), cap-biodiversity (0.339)
 ```
+
+Every question has at least one relevant passage in the top five (`hit@5 1.0`),
+but 43% of the passages that answer a question are absent from it. Re-chunking
+to finer passages was tried twice and made both numbers worse — the corpus is
+back to 512-token chunks, and [ADR-011](docs/adr/011-rag-supporting-layer.md)
+records the three configurations measured.
 
 When retrieval finds a relevant passage it is almost always first (MRR 0.89),
 but **43% of the passages that answer a question are still absent from the top
