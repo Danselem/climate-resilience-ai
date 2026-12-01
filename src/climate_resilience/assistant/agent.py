@@ -99,6 +99,16 @@ FLOOD_CAVEAT = (
     "flooding is not modelled."
 )
 
+# Annual series are capped at five rows, so a model that wants "the change
+# since 1980" tends to sample years and compute a slope itself. That is the one
+# thing this system must not do. After three distinct years of the same series,
+# the tool says which published trend answers the question instead.
+SERIES_TREND = {
+    "hot_days_tmax_ge_35c": "hot_days_trend_per_decade",
+    "annual_precipitation_mm": "precipitation_trend_per_decade",
+    "max_consecutive_dry_days": "dry_days_trend_per_decade",
+}
+
 # Models repeat a successful call when nothing tells them the result is final.
 # This is information, not a budget: both tools are idempotent, and the same
 # arguments return the same rows. Naming the tool matters — nova-micro ignored a
@@ -106,6 +116,11 @@ FLOOD_CAVEAT = (
 RANKING_COMPLETE = (
     "This ranking is complete and is the final evidence for the question. Do "
     "not call rank_scopes again with the same arguments; answer now."
+)
+
+MEASUREMENTS_COMPLETE = (
+    "These rows are the published evidence for the question. Do not call "
+    "get_indicator again with the same arguments; answer from them now."
 )
 
 DOCUMENTS_COMPLETE = (
@@ -130,6 +145,12 @@ class ToolDeps:
     # Which tools ran, in order. Tool-selection accuracy cannot be measured
     # from the answer alone.
     tools_used: list[str] = field(default_factory=list)
+    # Years sampled per series indicator, so the tool can stop a model that is
+    # reconstructing a trend one year at a time.
+    series_years: dict[str, list[int]] = field(default_factory=dict)
+    # Trend indicators already returned. Once a series has a published trend,
+    # sampling its years again is not going to improve the answer.
+    trends_returned: set[str] = field(default_factory=set)
 
 
 def default_model() -> str:
@@ -296,13 +317,61 @@ def _register(agent: Agent[ToolDeps, Answer]) -> None:
 
         indicator_id must be one of: hot_days_tmax_ge_35c,
         population_count_worldpop, flood_exposed_area_pct,
-        flood_exposed_population. For flood indicators, pass mechanism
-        ("riverine" or "coastal") and return_period_years (10, 50 or 100).
+        flood_exposed_population, annual_precipitation_mm,
+        max_consecutive_dry_days, hot_days_trend_per_decade,
+        precipitation_trend_per_decade, dry_days_trend_per_decade. For flood
+        indicators, pass mechanism ("riverine" or "coastal") and
+        return_period_years (10, 50 or 100). Trend indicators return a slope per
+        decade with an interval; their warnings carry the Mann-Kendall p-value.
 
-        For a single year of a heat series pass period_year; omit it to get the
-        whole series. Format values are already exact: do not re-query to check.
+        For a single year pass period_year. For a change over time use the
+        matching *_trend_per_decade indicator rather than sampling years: the
+        series is capped at five rows and a change you compute yourself is not
+        a published value. Format values are already exact: do not re-query.
         """
         ctx.deps.tools_used.append("get_indicator")
+        if indicator_id.endswith("_trend_per_decade") and period_year is not None:
+            # A trend is one value over the whole record. Filtering it to a year
+            # returns the same row and reads as if it were annual, so it is
+            # refused rather than silently ignored.
+            return MeasurementResult(
+                status="insufficient",
+                message=(
+                    "A trend covers the whole record, not one year. Call again "
+                    "without period_year."
+                ),
+                missing=["a trend without a period_year filter"],
+            )
+
+        if (
+            period_year is not None
+            and indicator_id in SERIES_TREND
+            and SERIES_TREND[indicator_id] in ctx.deps.trends_returned
+        ):
+            return MeasurementResult(
+                status="insufficient",
+                message=(
+                    "The published trend for this series has already been "
+                    "returned in this conversation. Answer from it."
+                ),
+                missing=["no further sampling needed"],
+            )
+
+        sampled = ctx.deps.series_years.setdefault(indicator_id, [])
+        if period_year is not None and indicator_id in SERIES_TREND:
+            if period_year not in sampled:
+                sampled.append(period_year)
+            if len(sampled) > 3:
+                trend = SERIES_TREND[indicator_id]
+                return MeasurementResult(
+                    status="insufficient",
+                    message=(
+                        f"Sampling individual years does not produce a published "
+                        f"change. For a trend, call get_indicator with "
+                        f"indicator_id={trend!r} and the scope."
+                    ),
+                    missing=[f"the published trend indicator {trend}"],
+                )
         output = mart_tools.get_indicator(
             ctx.deps.engine,
             indicator_id=indicator_id,
@@ -311,6 +380,44 @@ def _register(agent: Agent[ToolDeps, Answer]) -> None:
             return_period_years=return_period_years,
             period_year=period_year,
         )
+        if (
+            output.ok
+            and period_year is None
+            and indicator_id in SERIES_TREND
+        ):
+            # "How has this changed" is answered by the trend, not by the
+            # series. Returning both means the model does not have to work out
+            # which indicator to ask for — or sample years trying to.
+            trend_id = SERIES_TREND[indicator_id]
+            trend = mart_tools.get_indicator(
+                ctx.deps.engine,
+                indicator_id=trend_id,
+                scope_id=_normalise_scope(ctx.deps.engine, scope_id),
+            )
+            if trend.ok:
+                output = output.model_copy(
+                    update={
+                        "row_keys": list(output.row_keys) + list(trend.row_keys),
+                        "envelopes": list(output.envelopes) + list(trend.envelopes),
+                        "message": _join_messages(
+                            output.message,
+                            f"the published trend for this series is included "
+                            f"({trend_id}); use it for any question about change",
+                        ),
+                    }
+                )
+                ctx.deps.trends_returned.add(trend_id)
+
+        if output.ok and indicator_id.endswith("_trend_per_decade"):
+            ctx.deps.trends_returned.add(indicator_id)
+        if output.ok:
+            # The same fixed point as rank_scopes: a correct result with no
+            # signal that it is final, and the model asks again forever.
+            output = output.model_copy(
+                update={
+                    "message": _join_messages(output.message, MEASUREMENTS_COMPLETE)
+                }
+            )
         return _measurements(output, ctx.deps)
 
     @agent.tool

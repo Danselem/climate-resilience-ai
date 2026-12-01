@@ -100,6 +100,40 @@
       "artifact": "processed/era5_openmeteo/archive-1980-01-01_2025-12-31/daily_tmax.parquet"
     },
     {
+      "id": "era5_openmeteo_precip",
+      "name": "Daily precipitation, Open-Meteo archive (ERA5-derived)",
+      "role": "Historical rainfall and dry-spell baseline",
+      "source_url": "https://archive-api.open-meteo.com/v1/archive",
+      "licence": "CC BY 4.0 (Open-Meteo); underlying reanalysis: Copernicus ERA5",
+      "version": "archive-1980-01-01_2025-12-31",
+      "checksum": "d0d703fa8e22c2f78fb91a9abe1e09315326fc2657e8426df0e917d1412dcc38",
+      "basis": "reanalysis",
+      "units": "mm/day",
+      "crs": "EPSG:4326 (point locations reported by the source)",
+      "native_resolution": "0.25 deg (~28 km), 5 grid points returned for eThekwini",
+      "spatial_coverage": "eThekwini bounding box grid points",
+      "temporal_coverage": "1980-01-01 to 2025-12-31, daily",
+      "time_basis": "local_day Africa/Johannesburg (UTC+2)",
+      "status": "active",
+      "retrieved_at": "2026-12-01",
+      "known_gaps": [
+        "Reanalysis, not gauge observations: a grid cell is an areal average and daily extremes are smoothed",
+        "0.25 deg resolution cannot resolve ward-level differences; results are reported per grid cell",
+        "Secondary distribution of ERA5 via Open-Meteo; the CDS adapter is not implemented",
+        "The most recent 2-3 months of this feed are preliminary ERA5T and can be revised; the window ends at the last complete calendar year (ADR-008)",
+        "Accumulation conventions for daily precipitation differ between providers; the Open-Meteo daily sum is used as reported"
+      ],
+      "processing_steps": [
+        "Selected the same five grid cells used for temperature",
+        "Requested daily precipitation_sum for each cell, 1980-2025, local-day timezone",
+        "Recorded the provider's reported latitude/longitude as the data location",
+        "Stored raw JSON payloads immutably, then wrote a canonical Parquet table",
+        "Enforced unique (cell_id, date) and numeric coercion of missing values"
+      ],
+      "required": false,
+      "artifact": "processed/era5_openmeteo_precip/archive-1980-01-01_2025-12-31/daily_precip.parquet"
+    },
+    {
       "id": "mdb_wards",
       "name": "Municipal Demarcation Board ward boundaries",
       "role": "Authoritative ward geography for candidate-level results",

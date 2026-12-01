@@ -23,9 +23,12 @@ from .ingestion.aqueduct import fetch_flood
 from .ingestion.census import fetch_census_ward_population
 from .ingestion.worldpop import fetch_worldpop
 from .pipeline import (
+    build_annual_indicator,
     build_boundary_layer,
     build_mart,
+    build_trend_indicator,
     fetch_climate,
+    fetch_precipitation,
     load_or_fetch_municipality,
     plan_cells,
 )
@@ -88,6 +91,64 @@ def climate() -> None:
     typer.echo(f"date range    : {frame['date'].min()} .. {frame['date'].max()}")
     typer.echo(f"missing tmax  : {int(frame['tmax_c'].isna().sum()):,}")
     typer.echo(f"processed     : {extract.processed_path}")
+
+
+@app.command()
+def precip() -> None:
+    """Fetch daily precipitation for every ERA5 cell intersecting the municipality."""
+    settings = get_settings()
+    municipality = load_or_fetch_municipality(settings)
+    weights = plan_cells(municipality, settings.era5_cell_deg)
+    extract = fetch_precipitation(settings, weights)
+    frame = extract.frame
+    typer.echo(f"rows          : {len(frame):,}")
+    typer.echo(f"cells         : {frame['cell_id'].nunique()}")
+    typer.echo(f"date range    : {frame['date'].min()} .. {frame['date'].max()}")
+    typer.echo(f"missing precip: {int(frame['precip_mm'].isna().sum()):,}")
+    typer.echo(f"dataset       : {extract.dataset.id} {extract.dataset.version}")
+    typer.echo(f"checksum      : {extract.dataset.checksum}")
+    typer.echo(f"processed     : {extract.processed_path}")
+
+
+@app.command()
+def precipitation() -> None:
+    """Build annual rainfall and longest dry-spell indicators."""
+    from .indicators.climate import (
+        annual_dry_spell_lengths,
+        annual_precipitation_totals,
+    )
+
+    settings = get_settings()
+    for indicator_id, compute in (
+        ("annual_precipitation_mm", annual_precipitation_totals),
+        ("max_consecutive_dry_days", annual_dry_spell_lengths),
+    ):
+        summary = build_annual_indicator(
+            settings,
+            indicator_id=indicator_id,
+            value_column="precip_mm",
+            compute=compute,
+        )
+        typer.echo(
+            f"  {indicator_id:<28} {summary.rows:>4} rows  {summary.content_hash[:12]}"
+        )
+
+
+@app.command()
+def trends() -> None:
+    """Build Sen's slope trends over the published annual series."""
+    settings = get_settings()
+    for indicator_id, source in (
+        ("hot_days_trend_per_decade", "hot_days_tmax_ge_35c"),
+        ("precipitation_trend_per_decade", "annual_precipitation_mm"),
+        ("dry_days_trend_per_decade", "max_consecutive_dry_days"),
+    ):
+        summary = build_trend_indicator(
+            settings, indicator_id=indicator_id, source_indicator_id=source
+        )
+        typer.echo(
+            f"  {indicator_id:<32} {summary.rows:>4} rows  {summary.content_hash[:12]}"
+        )
 
 
 @app.command()

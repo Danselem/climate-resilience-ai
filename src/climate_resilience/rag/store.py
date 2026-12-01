@@ -51,6 +51,12 @@ create index if not exists ix_document_chunk_embedding
 
 def connect(dsn: str) -> psycopg.Connection:
     connection = psycopg.connect(dsn, row_factory=dict_row)
+    # A fresh database has no vector type, and registering it before creating
+    # the extension fails with "vector type not found" — which is what a new
+    # RDS instance would do on its first query. The extension is idempotent.
+    with connection.cursor() as cursor:
+        cursor.execute("create extension if not exists vector")
+    connection.commit()
     register_vector(connection)
     return connection
 

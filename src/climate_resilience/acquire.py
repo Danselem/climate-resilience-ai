@@ -35,11 +35,14 @@ from .ingestion.census import fetch_census_ward_population
 from .ingestion.worldpop import fetch_worldpop
 from .manifest import git_commit, package_versions, sha256_file, sha256_obj
 from .pipeline import (
+    build_annual_indicator,
     build_boundary_layer,
     build_mart,
+    build_trend_indicator,
     fetch_climate,
     load_or_fetch_municipality,
     plan_cells,
+    resolve_history_end,
 )
 
 Status = Literal["ok", "failed", "skipped"]
@@ -50,6 +53,7 @@ STAGE_BY_DATASET: dict[str, str] = {
     "geoboundaries_zaf_adm2": "boundaries",
     "geoboundaries_zaf_adm4": "wards",
     "era5_openmeteo": "climate",
+    "era5_openmeteo_precip": "precip",
     "worldpop": "worldpop",
     "aqueduct_floods": "flood",
     "census_2022_ward_population": "census",
@@ -61,6 +65,7 @@ STAGE_ORDER: tuple[str, ...] = (
     "boundaries",
     "wards",
     "climate",
+    "precip",
     "worldpop",
     "flood",
     "census",
@@ -79,16 +84,55 @@ class PipelineSummary:
 
 
 def build_all(settings: Settings) -> PipelineSummary:
+    from .indicators.climate import annual_dry_spell_lengths, annual_precipitation_totals
+
     heat = build_mart(settings)
     exposure = build_exposure(settings)
     flood = build_flood(settings)
+    precip = build_annual_indicator(
+        settings,
+        indicator_id="annual_precipitation_mm",
+        value_column="precip_mm",
+        compute=annual_precipitation_totals,
+    )
+    dry = build_annual_indicator(
+        settings,
+        indicator_id="max_consecutive_dry_days",
+        value_column="precip_mm",
+        compute=annual_dry_spell_lengths,
+    )
+    trends = [
+        build_trend_indicator(
+            settings,
+            indicator_id="hot_days_trend_per_decade",
+            source_indicator_id="hot_days_tmax_ge_35c",
+        ),
+        build_trend_indicator(
+            settings,
+            indicator_id="precipitation_trend_per_decade",
+            source_indicator_id="annual_precipitation_mm",
+        ),
+        build_trend_indicator(
+            settings,
+            indicator_id="dry_days_trend_per_decade",
+            source_indicator_id="max_consecutive_dry_days",
+        ),
+    ]
     return PipelineSummary(
-        rows=heat.rows + exposure.rows + flood.rows,
+        rows=heat.rows
+        + exposure.rows
+        + flood.rows
+        + precip.rows
+        + dry.rows
+        + sum(trend.rows for trend in trends),
         content_hash=sha256_obj(
             {
                 "heat": heat.content_hash,
                 "exposure": exposure.content_hash,
                 "flood": flood.content_hash,
+                "precipitation": precip.content_hash,
+                "dry_spells": dry.content_hash,
+                "trends": [trend.content_hash for trend in trends],
             }
         ),
         heat_rows=heat.rows,
@@ -164,6 +208,25 @@ def _run_climate(settings: Settings) -> str:
     )
 
 
+def _run_precip(settings: Settings) -> str:
+    from .ingestion.precip import fetch_daily_precip
+
+    municipality = load_or_fetch_municipality(settings)
+    weights = plan_cells(municipality, settings.era5_cell_deg)
+    end = resolve_history_end(settings.history_end)
+    extract = fetch_daily_precip(
+        settings,
+        [w.cell for w in weights],
+        start=settings.history_start,
+        end=end,
+        version=f"archive-{settings.history_start}_{end}",
+    )
+    return (
+        f"{len(extract.frame):,} rows across {extract.frame['cell_id'].nunique()} cells, "
+        f"{extract.frame['date'].min()}..{extract.frame['date'].max()}"
+    )
+
+
 def _run_worldpop(settings: Settings) -> str:
     municipality = load_or_fetch_municipality(settings)
     extract = fetch_worldpop(settings, municipality)
@@ -199,6 +262,7 @@ STAGE_RUNNERS: dict[str, Callable[[Settings], str]] = {
     "boundaries": _run_boundaries,
     "wards": _run_wards,
     "climate": _run_climate,
+    "precip": _run_precip,
     "worldpop": _run_worldpop,
     "flood": _run_flood,
     "census": _run_census,

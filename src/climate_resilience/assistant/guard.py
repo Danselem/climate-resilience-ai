@@ -12,6 +12,7 @@ is refused. A keyword match alone would refuse both.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 PLUVIAL_TERMS = (
@@ -105,11 +106,26 @@ UNSUPPORTED = (
         ["a ward-level socio-economic dataset"],
     ),
     (
-        ("projection", "rcp4.5", "rcp8.5", "rcp 4.5", "rcp 8.5", "future climate"),
+        (
+            "projection",
+            "projections",
+            "projected",
+            "rcp4.5",
+            "rcp8.5",
+            "rcp 4.5",
+            "rcp 8.5",
+            "future climate",
+        ),
         "No climate projection is published. Flood projections were measured "
         "and rejected: the 2080 layers use different forcing from the baseline, "
         "so a delta is not a clean climate signal (ADR-010).",
         ["a projection dataset with matched forcing"],
+    ),
+    (
+        ("erosion", "shoreline change", "coastal retreat"),
+        "No coastal erosion indicator is published. The flood layer is modelled "
+        "inundation extent, not shoreline change.",
+        ["a shoreline-change dataset"],
     ),
     (
         ("wildfire", "fire detection", "firms", "fire per km"),
@@ -117,18 +133,33 @@ UNSUPPORTED = (
         "acquired.",
         ["fire detection data"],
     ),
-    (
-        ("rainfall", "drought", "dry spell", "consecutive dry", "precipitation"),
-        "No rainfall or drought indicator is published. Only heat, population "
-        "and flood exposure exist in the mart.",
-        ["a rainfall and drought indicator"],
-    ),
-    (
-        ("trend", "increase in hot days", "warming rate", "change in hot days"),
-        "No trend method is published. Annual counts exist, but a trend "
-        "estimate (Mann-Kendall, Sen's slope) is not implemented.",
-        ["a trend indicator"],
-    ),
+)
+
+# Climate series are published for the municipality and five ERA5 grid cells,
+# never per ward: a ward figure would describe which 0.25 degree cell the ward
+# falls in. The refusal is scope-dependent, which is why it is not a keyword
+# list: the same question is answerable at metro level and not at ward level.
+CLIMATE_SERIES_TERMS = (
+    "rainfall",
+    "precipitation",
+    "dry spell",
+    "dry days",
+    "consecutive dry",
+    "drought",
+    "trend",
+    "increase in hot days",
+    "warming rate",
+    "change in hot days",
+    "hot days",
+)
+
+WARD_SCOPE_PATTERN = re.compile(r"\bwards?\b|\bward \d", re.IGNORECASE)
+
+WARD_SERIES_REASON = (
+    "Climate series are published for the municipality and the five ERA5 grid "
+    "cells, not per ward. At 0.25 degrees a ward-level figure would describe "
+    "which grid cell the ward falls in, not the ward. The municipal series is "
+    "published, with its trend and significance."
 )
 
 
@@ -233,6 +264,13 @@ def preflight(question: str) -> Refusal | None:
     for terms, reason, missing in UNSUPPORTED:
         if any(term in lowered for term in terms):
             return Refusal(reason, missing)
+
+    # Checked after the unsupported list, so a projection question about wards
+    # is refused for the projection rather than for the scope.
+    if any(term in lowered for term in CLIMATE_SERIES_TERMS) and WARD_SCOPE_PATTERN.search(
+        lowered
+    ):
+        return Refusal(WARD_SERIES_REASON, ["a ward-level climate series"])
 
     return None
 

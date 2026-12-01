@@ -35,6 +35,29 @@ municipality       1980   0.000    2025   2.701
 This is a real heat signal, but it is **not** ward-level: the municipality spans
 five 0.25° grid cells. Read `docs/limitations.md` first.
 
+### Rainfall and trends
+
+Annual rainfall and the longest dry spell per year, with Sen's slope and
+Mann–Kendall significance over 1980–2025. Published per grid cell and for the
+municipality — never per ward, because a 0.25° cell cannot describe a ward.
+
+```bash
+uv run climate-resilience precip          # acquire daily precipitation
+uv run climate-resilience precipitation   # annual totals and dry spells
+uv run climate-resilience trends          # Sen's slope over each series
+```
+
+```
+municipality, 2025   rainfall 990.7 mm   longest dry spell 21.1 days
+hot days            +0.36 days/decade    p < 0.0001   (significant)
+rainfall           +10.31 mm/decade      p = 0.70     (not significant)
+dry spell           +0.75 days/decade    p = 0.18     (not significant)
+```
+
+The rainfall trend is reported as **not significant**, and the assistant is
+required to say so rather than describing it as an increase
+([ADR-013](docs/adr/013-trends-rainfall-dry-spells.md)).
+
 ### Population exposure (Phase 3)
 
 WorldPop 2020 (UN-adjusted, 1 km) clipped to eThekwini and allocated to the 110

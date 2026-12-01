@@ -484,3 +484,40 @@ def test_the_agent_exposes_five_tools_and_structured_output() -> None:
         "search_documents",
     }
     assert isinstance(result.output, Answer)
+
+
+# --- climate series scope and trends ---------------------------------------
+
+
+def test_a_metro_rainfall_question_is_not_refused_by_the_guard() -> None:
+    from climate_resilience.assistant.guard import preflight
+
+    assert preflight("How has annual rainfall changed across eThekwini since 1980?") is None
+
+
+def test_a_ward_rainfall_question_is_refused_for_its_scope() -> None:
+    from climate_resilience.assistant.guard import preflight
+
+    refusal = preflight("What is the rainfall trend for ward 75?")
+
+    assert refusal is not None
+    assert "grid" in refusal.text.lower()
+
+
+def test_a_ward_projection_question_is_refused_for_the_projection_not_the_scope() -> None:
+    """The more fundamental gap wins: no projections, regardless of scope."""
+    from climate_resilience.assistant.guard import preflight
+
+    refusal = preflight("Which wards are projected to see longer dry spells by 2050?")
+
+    assert refusal is not None
+    assert "projection" in refusal.text.lower()
+
+
+def test_coastal_erosion_is_refused_because_no_indicator_exists() -> None:
+    from climate_resilience.assistant.guard import preflight
+
+    refusal = preflight("What is the coastal erosion rate for ward 75?")
+
+    assert refusal is not None
+    assert "erosion" in refusal.text.lower()

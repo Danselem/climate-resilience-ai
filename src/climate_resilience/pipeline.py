@@ -7,18 +7,21 @@ reachable over HTTP: batch work stays batch work.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from sqlalchemy import select
 
 from .config import Settings, resolve_history_end
 from .crosswalk import build_crosswalk
-from .envelope import RunRef, now_utc
+from .envelope import DatasetRef, RunRef, now_utc
 from .indicators import get as get_indicator
 from .ingestion.boundaries import Municipality, fetch_municipality, fetch_wards
 from .ingestion.climate import ClimateExtract, fetch_daily_tmax
+from .ingestion.precip import PrecipExtract
 from .manifest import RunManifest, RunRecorder, content_hash, sha256_file
 from .mart.build import CellWeight, build_cell_rows, build_municipality_rows
 from .spatial import STORAGE_CRS, Cell, area_km2, cells_covering, intersection_fraction
@@ -450,3 +453,256 @@ def _jsonable(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def schema_columns() -> set[str]:
     return {column.name for column in indicator_value.columns}
+
+
+PRECIP_SOURCE = "era5_openmeteo_precip"
+
+
+def fetch_precipitation(
+    settings: Settings, weights: list[CellWeight], *, version: str | None = None
+) -> PrecipExtract:
+    from .ingestion.precip import fetch_daily_precip
+
+    end = resolve_history_end(settings.history_end)
+    version = version or f"archive-{settings.history_start}_{end}"
+    extract = fetch_daily_precip(
+        settings,
+        [w.cell for w in weights],
+        start=settings.history_start,
+        end=end,
+        version=version,
+    )
+    pointer = settings.processed_dir / PRECIP_SOURCE / "current.json"
+    pointer.parent.mkdir(parents=True, exist_ok=True)
+    pointer.write_text(
+        json.dumps(
+            {"version": version, "path": str(extract.processed_path)},
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
+    return extract
+
+
+def resolve_precip_path(settings: Settings, *, version: str | None = None) -> Path:
+    root = settings.processed_dir / PRECIP_SOURCE
+    if version is not None:
+        return root / version / "daily_precip.parquet"
+    pointer = root / "current.json"
+    if pointer.exists():
+        recorded = json.loads(pointer.read_text(encoding="utf-8"))
+        path = Path(recorded["path"])
+        if path.exists():
+            return path
+    candidates = sorted(root.glob("archive-*/daily_precip.parquet"))
+    if not candidates:
+        raise FileNotFoundError(
+            f"no precipitation parquet under {root}; run `climate-resilience precip`"
+        )
+    return candidates[-1]
+
+
+def build_annual_indicator(
+    settings: Settings,
+    *,
+    indicator_id: str,
+    value_column: str,
+    compute: Callable[[pd.Series], pd.DataFrame],
+) -> BuildSummary:
+    """Build a one-value-per-year indicator from a daily series."""
+    from .mart.series import build_series_cell_rows, build_series_municipality_rows
+
+    spec = get_indicator(indicator_id)
+    municipality = load_or_fetch_municipality(settings)
+    precip_path = resolve_precip_path(settings)
+    frame = pd.read_parquet(precip_path)
+    weight_index = weights_from_frame(frame, municipality, settings.era5_cell_deg)
+
+    recorder = RunRecorder(
+        "build_annual",
+        manifest_dir=settings.manifest_dir,
+        parameters={
+            "indicator_id": indicator_id,
+            "min_coverage": settings.min_coverage,
+            "cell_deg": settings.era5_cell_deg,
+            "municipality": settings.municipality,
+            "precip_version": precip_path.parent.name,
+        },
+    )
+    recorder.add_input(precip_path)
+    recorder.add_input(municipality.feature_path)
+
+    run = RunRef(
+        git_commit=recorder.commit,
+        run_id=recorder.run_id,
+        created_at=now_utc(),
+        inputs_hash=recorder.inputs_hash,
+    )
+    datasets = [municipality.dataset, _precip_dataset_ref(precip_path)]
+
+    cell_rows = build_series_cell_rows(
+        frame,
+        value_column=value_column,
+        compute=compute,
+        spec=spec,
+        weights=weight_index,
+        datasets=datasets,
+        run=run,
+        min_coverage=settings.min_coverage,
+        cell_deg=settings.era5_cell_deg,
+    )
+    metro_rows = build_series_municipality_rows(
+        cell_rows,
+        spec=spec,
+        weights=weight_index,
+        municipality_name=settings.municipality,
+        datasets=datasets,
+        run=run,
+        cell_deg=settings.era5_cell_deg,
+        years_total=len(weight_index),
+    )
+    rows = cell_rows + metro_rows
+    if not rows:
+        raise RuntimeError("no publishable rows: every year was withheld for low coverage")
+
+    digest = content_hash(rows)
+    snapshot_dir = settings.processed_dir / "mart"
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+    snapshot_path = snapshot_dir / f"{indicator_id}-v{spec.method_version}.json"
+    snapshot_path.write_text(
+        json.dumps(
+            {
+                "content_hash": digest,
+                "run_id": run.run_id,
+                "indicator_id": indicator_id,
+                "method_version": spec.method_version,
+                "rows": _jsonable(rows),
+            },
+            indent=2,
+            sort_keys=True,
+            default=str,
+        ),
+        encoding="utf-8",
+    )
+    recorder.add_output(snapshot_path)
+
+    engine = repository.make_engine(settings.database_url)
+    repository.ensure_schema(engine)
+    repository.replace_build(
+        engine, rows, indicator_id=indicator_id, method_version=spec.method_version
+    )
+
+    manifest = recorder.finish()
+    return BuildSummary(
+        run_id=run.run_id,
+        rows=len(rows),
+        content_hash=digest,
+        snapshot_path=snapshot_path,
+        manifest=manifest,
+        municipality=municipality,
+    )
+
+
+def build_trend_indicator(
+    settings: Settings, *, indicator_id: str, source_indicator_id: str
+) -> BuildSummary:
+    """Sen's slope over a published annual series, per scope.
+
+    Reads the mart rather than the rasters: a trend is a function of published
+    values, and computing it from the same rows a reader can cite keeps the two
+    consistent by construction.
+    """
+    from .mart.series import TREND_METHOD_VERSION, build_trend_rows
+
+    spec = get_indicator(indicator_id)
+    municipality = load_or_fetch_municipality(settings)
+    engine = repository.make_engine(settings.database_url)
+    repository.ensure_schema(engine)
+
+    statement = (
+        select(indicator_value)
+        .where(indicator_value.c.indicator_id == source_indicator_id)
+        .order_by(indicator_value.c.period_start)
+    )
+    with engine.connect() as connection:
+        source_rows = [dict(row._mapping) for row in connection.execute(statement)]
+    if not source_rows:
+        raise RuntimeError(
+            f"no published {source_indicator_id} rows; build that indicator first"
+        )
+
+    envelope = json.loads(source_rows[0]["envelope_json"])
+    datasets = [DatasetRef(**entry) for entry in envelope["datasets"]]
+
+    recorder = RunRecorder(
+        "build_trend",
+        manifest_dir=settings.manifest_dir,
+        parameters={
+            "indicator_id": indicator_id,
+            "source_indicator": source_indicator_id,
+            "method_version": TREND_METHOD_VERSION,
+        },
+    )
+    run = RunRef(
+        git_commit=recorder.commit,
+        run_id=recorder.run_id,
+        created_at=now_utc(),
+        inputs_hash=recorder.inputs_hash,
+    )
+
+    rows = build_trend_rows(
+        source_rows,
+        spec=spec,
+        datasets=datasets,
+        run=run,
+        source_indicator_id=source_indicator_id,
+    )
+    if not rows:
+        raise RuntimeError("no scope had enough years for a trend")
+
+    digest = content_hash(rows)
+    snapshot_dir = settings.processed_dir / "mart"
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+    snapshot_path = snapshot_dir / f"{indicator_id}-v{spec.method_version}.json"
+    snapshot_path.write_text(
+        json.dumps(
+            {
+                "content_hash": digest,
+                "run_id": run.run_id,
+                "indicator_id": indicator_id,
+                "source_indicator": source_indicator_id,
+                "rows": _jsonable(rows),
+            },
+            indent=2,
+            sort_keys=True,
+            default=str,
+        ),
+        encoding="utf-8",
+    )
+    recorder.add_output(snapshot_path)
+
+    repository.replace_build(
+        engine, rows, indicator_id=indicator_id, method_version=spec.method_version
+    )
+    manifest = recorder.finish()
+    return BuildSummary(
+        run_id=run.run_id,
+        rows=len(rows),
+        content_hash=digest,
+        snapshot_path=snapshot_path,
+        manifest=manifest,
+        municipality=municipality,
+    )
+
+
+def _precip_dataset_ref(path: Path) -> DatasetRef:
+    version = path.parent.name
+    checksum = sha256_file(path)
+    return DatasetRef(
+        id=PRECIP_SOURCE,
+        version=version,
+        checksum=checksum,
+        source_url="https://archive-api.open-meteo.com/v1/archive",
+        licence="CC BY 4.0 (Open-Meteo); underlying reanalysis: Copernicus ERA5",
+    )

@@ -197,6 +197,31 @@ output's `quality.warnings`.
   measurement. The separation is enforced in the assistant, not in the API
   contract.
 
+## Climate series and trends
+
+- **Ward-level climate is not published and cannot be.** ERA5 is 0.25°; five
+  cells cover the metro. Any ward figure would describe which cell the ward
+  falls in. The interface and the guard both refuse it, with that reason.
+- **Reanalysis is not a gauge.** Daily precipitation in ERA5 is smoothed and a
+  cell is an areal average, so daily extremes are understated. Nothing here is
+  calibrated against SAWS or DWS observations.
+- **Mann–Kendall assumes independence.** Annual series are close enough for the
+  p-value to be informative, not close enough to be exact. No autocorrelation
+  correction is applied; the ADR says so and a corrected method would be a new
+  version, not a tweak.
+- **Forty-six years is a short record for a trend**, and the rainfall and
+  dry-spell slopes are not significant at p < 0.05. Reporting the slope without
+  that would be the exact error this project exists to avoid.
+- **Two gold items fail on model loops.** `heat-metro-2010` and
+  `dry-spell-trend-metro` abort at the request ceiling: the model repeats a
+  successful call instead of concluding. The tools return the right rows — both
+  were checked by hand — so this is assistant behaviour, not analysis. Recorded
+  rather than tuned away.
+- **Nine indicators is where this model starts to struggle.** With a shorter
+  tool description it stops looping but mis-selects flood indicators, so the
+  explicit list stays and the loops are accepted. A stronger model would remove
+  the trade.
+
 ## Assistant
 
 - **The embedding model is the large object in the process.**

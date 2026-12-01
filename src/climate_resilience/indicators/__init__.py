@@ -70,11 +70,66 @@ FLOOD_POPULATION_SPEC = IndicatorSpec(
     citation="WRI Aqueduct Floods v2 hazard maps; population areally interpolated from WorldPop",
 )
 
+PRECIPITATION_SPEC = IndicatorSpec(
+    indicator_id="annual_precipitation_mm",
+    hazard_type="drought",
+    unit="mm",
+    description="Calendar-year precipitation total, complete years only",
+    method_id="annual_precipitation_sum",
+    method_version="1.0.0",
+    citation="ETCCDI PRCPTOT variant over a calendar year; ERA5 reanalysis via Open-Meteo",
+)
+
+DRY_SPELL_SPEC = IndicatorSpec(
+    indicator_id="max_consecutive_dry_days",
+    hazard_type="drought",
+    unit="days",
+    description="Longest run of consecutive days below 1 mm within a calendar year",
+    method_id="max_consecutive_dry_days",
+    method_version="1.0.0",
+    citation="ETCCDI CDD, threshold 1 mm; runs do not cross the year boundary",
+)
+
+HOT_DAYS_TREND_SPEC = IndicatorSpec(
+    indicator_id="hot_days_trend_per_decade",
+    hazard_type="heat",
+    unit="days per decade",
+    description="Sen's slope of annual hot-day counts, with Mann-Kendall significance",
+    method_id="sen_slope_mann_kendall",
+    method_version="1.0.0",
+    citation="Sen (1968) slope; Mann (1945) and Kendall (1975) trend test",
+)
+
+PRECIPITATION_TREND_SPEC = IndicatorSpec(
+    indicator_id="precipitation_trend_per_decade",
+    hazard_type="drought",
+    unit="mm per decade",
+    description="Sen's slope of annual precipitation totals",
+    method_id="sen_slope_mann_kendall",
+    method_version="1.0.0",
+    citation="Sen (1968) slope; Mann (1945) and Kendall (1975) trend test",
+)
+
+DRY_SPELL_TREND_SPEC = IndicatorSpec(
+    indicator_id="dry_days_trend_per_decade",
+    hazard_type="drought",
+    unit="days per decade",
+    description="Sen's slope of the annual longest dry spell",
+    method_id="sen_slope_mann_kendall",
+    method_version="1.0.0",
+    citation="Sen (1968) slope; Mann (1945) and Kendall (1975) trend test",
+)
+
 REGISTRY: dict[str, IndicatorSpec] = {
     HEAT_SPEC.indicator_id: HEAT_SPEC,
     POPULATION_SPEC.indicator_id: POPULATION_SPEC,
     FLOOD_AREA_SPEC.indicator_id: FLOOD_AREA_SPEC,
     FLOOD_POPULATION_SPEC.indicator_id: FLOOD_POPULATION_SPEC,
+    PRECIPITATION_SPEC.indicator_id: PRECIPITATION_SPEC,
+    DRY_SPELL_SPEC.indicator_id: DRY_SPELL_SPEC,
+    HOT_DAYS_TREND_SPEC.indicator_id: HOT_DAYS_TREND_SPEC,
+    PRECIPITATION_TREND_SPEC.indicator_id: PRECIPITATION_TREND_SPEC,
+    DRY_SPELL_TREND_SPEC.indicator_id: DRY_SPELL_TREND_SPEC,
 }
 
 
