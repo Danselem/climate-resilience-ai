@@ -355,6 +355,9 @@ Two contract decisions matter more than the routes:
 Flood values without a mechanism return both rows, each labelled. There is no
 combined total to ask for.
 
+**Report latency (N3, ≤ 60 s): 0.6–1.2 s** for a municipality report over three
+runs; the sidecar JSON records the duration of each build.
+
 **Mart latency (N2, p95 ≤ 1 s), measured with `make bench`:**
 
 ```
@@ -365,6 +368,11 @@ explain        p50 0.32 ms   p95 0.54 ms
 
 Set `CRP_API_KEY` to require `X-API-Key` on every route except `/health`. Unset
 means local use.
+
+Requests are rate-limited per client: 120/minute for read routes, 12/minute for
+`/ask`, which returns `429` with `Retry-After`. The allowance is in-process, so
+each API task counts only its own traffic — honest for a pilot, not a
+distributed limiter.
 
 The default ports are 8000 (API), 8501 (UI) and 5433 (documents database).
 If another service already holds one, override with `CRP_API_URL`,
@@ -418,6 +426,9 @@ accident. Four views:
 | Explorer | every ward as a plan extract, ranked and clickable |
 | Ask | a question in plain language, with citations |
 | Report | a PDF for the scope, with its job status |
+
+Scope and view live in the URL (`?scope=ethekwini-075&view=Explorer`), so a
+ward can be sent to a colleague as a link.
 
 The design is a municipal plan sheet rather than a dashboard: a title block that
 states the run, a plan extract with no basemap, annotations in the margin, and

@@ -22,7 +22,18 @@ jobs:
         run: uv run ruff check .
 
       - name: Test
-        run: uv run pytest --cov=climate_resilience --cov-report=term-missing
+        run: uv run pytest
+
+      # N15: >= 80% on the packages that compute published numbers. The rest of
+      # the codebase is not gated, because the API and UI are covered by
+      # contract tests rather than line coverage.
+      - name: Coverage gate
+        run: >
+          uv run pytest
+          --cov=climate_resilience.indicators
+          --cov=climate_resilience.mart
+          --cov-report=term-missing
+          --cov-fail-under=80
 
       # The pipeline itself needs network data, so it is exercised manually
       # (make boundaries && make climate && make mart && make verify) and the

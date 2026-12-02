@@ -54,8 +54,10 @@ def main(client: ApiClient | None = None) -> None:
     inject()
     api = client or client_from_env()
 
+    # A planner needs to send a colleague a link to a ward, not instructions.
     if "view" not in st.session_state:
-        st.session_state.view = "Overview"
+        st.session_state.view = str(st.query_params.get("view", "Overview"))
+    requested_scope = str(st.query_params.get("scope", "")) or None
 
     try:
         coverage = api.coverage()
@@ -66,7 +68,7 @@ def main(client: ApiClient | None = None) -> None:
                     unsafe_allow_html=True)
         return
 
-    scope_id, scope_label = _header(scopes)
+    scope_id, scope_label = _header(scopes, requested=requested_scope)
     view = st.segmented_control(
         "View",
         options=["Overview", "Explorer", "Ask", "Report"],
@@ -74,6 +76,8 @@ def main(client: ApiClient | None = None) -> None:
         label_visibility="collapsed",
     )
     st.session_state.view = view or "Overview"
+    st.query_params["view"] = st.session_state.view
+    st.query_params["scope"] = scope_id
     st.markdown("<div style='height:.6rem'></div>", unsafe_allow_html=True)
 
     try:
@@ -95,7 +99,9 @@ def main(client: ApiClient | None = None) -> None:
 # --- frame -----------------------------------------------------------------
 
 
-def _header(scopes: list[tuple[str, str]] | None) -> tuple[str, str]:
+def _header(
+    scopes: list[tuple[str, str]] | None, *, requested: str | None = None
+) -> tuple[str, str]:
     brand, picker = st.columns([2, 1], vertical_alignment="bottom")
     with brand:
         st.markdown(
@@ -111,9 +117,12 @@ def _header(scopes: list[tuple[str, str]] | None) -> tuple[str, str]:
             )
             return "ethekwini", ""
         labels = dict(scopes)
+        options = [scope_id for scope_id, _ in scopes]
+        index = options.index(requested) if requested in options else 0
         selected = st.selectbox(
             "Scope",
-            options=[scope_id for scope_id, _ in scopes],
+            options=options,
+            index=index,
             format_func=lambda scope_id: labels[scope_id],
             label_visibility="collapsed",
         )

@@ -12,6 +12,7 @@ because no tool should have to defend itself against a type error.
 """
 
 import logging
+import threading
 import time
 import uuid
 from collections.abc import AsyncIterator, Callable
@@ -31,6 +32,34 @@ from ..tools import mart_tools
 from ..tools.models import ToolOutput
 
 logger = logging.getLogger("climate_resilience.api")
+
+class TokenBucket:
+    """Per-client request allowance, in process.
+
+    Not a distributed limiter: one API task counts only its own traffic. That is
+    enough to stop a runaway client at pilot scale and is honest about what it
+    does not do — the shared version needs Redis, which §8.3 says not to add
+    until mart queries are optimised and N2 is still breached.
+    """
+
+    def __init__(self, per_minute: int) -> None:
+        self.per_minute = per_minute
+        self._lock = threading.Lock()
+        self._buckets: dict[str, tuple[float, float]] = {}
+
+    def allow(self, key: str, *, cost: float = 1.0) -> tuple[bool, float]:
+        now = time.monotonic()
+        capacity = float(self.per_minute)
+        with self._lock:
+            tokens, last = self._buckets.get(key, (capacity, now))
+            tokens = min(capacity, tokens + (now - last) * capacity / 60.0)
+            if tokens < cost:
+                retry = (cost - tokens) * 60.0 / capacity
+                self._buckets[key] = (tokens, now)
+                return False, max(retry, 0.1)
+            self._buckets[key] = (tokens - cost, now)
+            return True, 0.0
+
 
 # A Literal of ints does not coerce from "100", so the closed set is checked by
 # a dependency that raises 422 with a message a caller can act on.
@@ -98,10 +127,27 @@ def create_app(
         )
         return response
 
-    def require_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
-        """No key configured means local use. A key configured is required."""
+    limiter = TokenBucket(resolved.rate_limit_per_minute)
+    ask_limiter = TokenBucket(resolved.ask_rate_limit_per_minute)
+
+    def require_key(
+        request: Request, x_api_key: Annotated[str | None, Header()] = None
+    ) -> None:
+        """No key configured means local use. A key configured is required.
+
+        The allowance is charged here so every guarded route is covered; /ask
+        also draws from a smaller bucket because each call spends money.
+        """
         if resolved.api_key and x_api_key != resolved.api_key:
             raise HTTPException(status_code=401, detail="invalid or missing API key")
+        client = x_api_key or (request.client.host if request.client else "unknown")
+        allowed, retry = limiter.allow(client)
+        if not allowed:
+            raise HTTPException(
+                status_code=429,
+                detail="rate limit exceeded",
+                headers={"Retry-After": str(int(retry) + 1)},
+            )
 
     def return_period(
         value: Annotated[int | None, Query(alias="return_period_years")] = None,
@@ -218,6 +264,16 @@ def create_app(
     def assistant(request: Request, body: AskRequest) -> AssistantResult:
         """Ask in plain language. The model selects tools and restates their
         results; it cannot calculate. Guarded refusals make zero model calls."""
+        client = request.headers.get("x-api-key") or (
+            request.client.host if request.client else "unknown"
+        )
+        allowed, retry = ask_limiter.allow(client)
+        if not allowed:
+            raise HTTPException(
+                status_code=429,
+                detail="the assistant is rate limited more tightly than the read routes",
+                headers={"Retry-After": str(int(retry) + 1)},
+            )
         engine: Engine = request.app.state.engine
         deps = ToolDeps(engine=engine, search=request.app.state.search)
         return ask(request.app.state.settings, body.question, model=body.model, deps=deps)

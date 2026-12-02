@@ -242,3 +242,33 @@ def test_an_unknown_scope_produces_a_failed_job_not_a_broken_report(
 def test_an_unknown_job_is_a_404(client: TestClient) -> None:
     assert client.get("/reports/nope").status_code == 404
     assert client.get("/reports/nope/file").status_code == 404
+
+
+def test_the_read_routes_are_rate_limited_with_a_retry_after() -> None:
+    settings = Settings(
+        database_url=f"sqlite:///{MART}",
+        rate_limit_per_minute=2,
+        ask_rate_limit_per_minute=1,
+    )
+    with TestClient(create_app(settings, search=lambda *a: None)) as limited:  # type: ignore[arg-type]
+        assert limited.get("/coverage").status_code == 200
+        assert limited.get("/coverage").status_code == 200
+        blocked = limited.get("/coverage")
+
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) >= 1
+
+
+def test_the_assistant_has_a_tighter_allowance_than_the_read_routes() -> None:
+    settings = Settings(
+        database_url=f"sqlite:///{MART}",
+        rate_limit_per_minute=100,
+        ask_rate_limit_per_minute=1,
+    )
+    with TestClient(create_app(settings, search=lambda *a: None)) as limited:  # type: ignore[arg-type]
+        # A guarded refusal costs nothing, but still counts as a request.
+        question = {"question": "How many people are exposed to pluvial flooding?"}
+        assert limited.post("/ask", json=question).status_code == 200
+        blocked = limited.post("/ask", json=question)
+
+    assert blocked.status_code == 429

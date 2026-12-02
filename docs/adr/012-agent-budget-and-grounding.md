@@ -134,6 +134,19 @@ worse than an abort.
 Measured after: 48/48 on two consecutive runs, p50 1.6 s, p95 2.9 s, $0.00017
 per question, zero errors.
 
+## Amended: the transport and the allowance
+
+The report queue now has two transports behind one interface: the job table
+locally, SQS in AWS. A message carries only the job id — the table remains the
+source of truth for status, so a redelivered message cannot produce a second
+report and a crash mid-render is visible as a `running` job rather than a lost
+message. The SQS client is injectable, so the path is tested without an account.
+
+Requests are limited per client in process: 120/minute for reads, 12/minute for
+`/ask`. It is deliberately not a distributed limiter. §8.3 says not to add Redis
+until mart queries are optimised and N2 is still breached, and N2 measures at
+2–3 ms.
+
 ## Consequences
 
 - Offline tests exercise the whole orchestration with `FunctionModel`: tool

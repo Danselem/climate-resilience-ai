@@ -240,11 +240,17 @@ def report(
     """Queue a PDF evidence report for one scope."""
     from .reports import enqueue, process
     from .reports.jobs import claim
+    from .reports.queue import SqsQueue, TableQueue
     from .store import repository
 
     settings = get_settings()
     engine = repository.make_engine(settings.database_url)
-    job_id = enqueue(engine, scope)
+    transport = (
+        SqsQueue(settings.report_queue_url, region=settings.aws_region)
+        if settings.report_queue_url
+        else TableQueue()
+    )
+    job_id = enqueue(engine, scope, queue=transport)
     if not now:
         typer.echo(f"queued       : {job_id}")
         return
@@ -270,16 +276,33 @@ def report(
 
 @app.command()
 def worker(once: bool = typer.Option(False, help="Drain the queue and exit")) -> None:
-    """Process queued report jobs. The same entrypoint SQS will feed."""
+    """Process queued report jobs, from SQS when configured and the table otherwise."""
     import time
 
-    from .reports import RendererUnavailable, claim, fail, finish, process
+    from .reports import RendererUnavailable, claim, claim_one, fail, finish, process
+    from .reports.queue import SqsQueue, TableQueue
     from .store import repository
 
     settings = get_settings()
     engine = repository.make_engine(settings.database_url)
+    transport = (
+        SqsQueue(settings.report_queue_url, region=settings.aws_region)
+        if settings.report_queue_url
+        else TableQueue()
+    )
     while True:
-        job = claim(engine)
+        receipt: str | None = None
+        job = None
+        if isinstance(transport, SqsQueue):
+            message = transport.receive(wait_seconds=10)
+            if message is not None:
+                job_id, receipt = message
+                job = claim_one(engine, job_id)
+                if job is None and receipt is not None:
+                    transport.acknowledge(receipt)
+                    receipt = None
+        else:
+            job = claim(engine)
         if job is None:
             if once:
                 return
@@ -289,13 +312,19 @@ def worker(once: bool = typer.Option(False, help="Drain the queue and exit")) ->
             path = process(engine, settings, job)
         except RendererUnavailable as exc:
             fail(engine, job.job_id, str(exc))
+            if receipt is not None:
+                transport.acknowledge(receipt)
             typer.echo(str(exc), err=True)
             return
         except Exception as exc:  # noqa: BLE001 - job state records the failure
             fail(engine, job.job_id, str(exc))
+            if receipt is not None:
+                transport.acknowledge(receipt)
             typer.echo(f"job {job.job_id} failed: {exc}", err=True)
             continue
         finish(engine, job.job_id, path)
+        if receipt is not None:
+            transport.acknowledge(receipt)
         typer.echo(f"job {job.job_id} done: {path}")
         if once:
             return

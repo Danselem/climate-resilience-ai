@@ -27,6 +27,7 @@ dependencies = [
     "typer>=0.12",
     "uvicorn[standard]>=0.30",
     "weasyprint>=62",
+    "boto3>=1.35",
 ]
 
 [tool.uv.sources]

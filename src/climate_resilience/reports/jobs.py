@@ -13,6 +13,7 @@ the error says so instead of failing with a dlopen traceback.
 from __future__ import annotations
 
 import os
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -66,7 +67,7 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def enqueue(engine: Engine, scope_id: str) -> str:
+def enqueue(engine: Engine, scope_id: str, *, queue: object | None = None) -> str:
     ensure_schema(engine)
     job_id = uuid.uuid4().hex
     with engine.begin() as connection:
@@ -77,6 +78,8 @@ def enqueue(engine: Engine, scope_id: str) -> str:
             ),
             {"job_id": job_id, "scope_id": scope_id, "now": _now()},
         )
+    if queue is not None:
+        queue.publish(job_id)  # type: ignore[attr-defined]
     return job_id
 
 
@@ -91,6 +94,21 @@ def claim(engine: Engine) -> Job | None:
                 "order by requested_at limit 1) returning job_id, scope_id, status"
             ),
             {"now": _now()},
+        ).first()
+    return Job(row[0], row[1], row[2]) if row else None
+
+
+def claim_one(engine: Engine, job_id: str) -> Job | None:
+    """Claim a specific queued job, for a transport that names it (SQS)."""
+    ensure_schema(engine)
+    with engine.begin() as connection:
+        row = connection.execute(
+            text(
+                "update report_job set status = 'running', started_at = :now "
+                "where job_id = :job_id and status = 'queued' "
+                "returning job_id, scope_id, status"
+            ),
+            {"job_id": job_id, "now": _now()},
         ).first()
     return Job(row[0], row[1], row[2]) if row else None
 
@@ -144,17 +162,24 @@ def _renderer_hint(exc: Exception) -> str:
 
 
 def process(engine: Engine, settings: Settings, job: Job) -> Path:
-    """Build one report and write it, with a sidecar JSON of its envelopes."""
+    """Build one report and write it, with a sidecar JSON of its envelopes.
+
+    N3 asks for a p95 under 60 s. The duration is recorded in the sidecar so the
+    target is measured from real runs rather than asserted.
+    """
+    started = time.perf_counter()
     data = collect(engine, job.scope_id)
     html = render_html(data, run_id=job.job_id)
     target = settings.data_dir / "reports" / f"{job.job_id}.pdf"
     render_pdf(html, target)
     sidecar = target.with_suffix(".json")
+    seconds = round(time.perf_counter() - started, 3)
     sidecar.write_text(
         "{\n"
         f'  "job_id": "{job.job_id}",\n'
         f'  "scope_id": "{job.scope_id}",\n'
         f'  "generated_at": "{data.generated_at.isoformat()}",\n'
+        f'  "seconds": {seconds},\n'
         '  "envelopes": [\n'
         + ",\n".join(
             "    " + envelope.model_dump_json() for _, envelope in data.rows

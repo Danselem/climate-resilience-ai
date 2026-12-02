@@ -24,6 +24,7 @@ from shapely.geometry import shape
 THRESHOLD_C = 35.0
 DB_PATH = Path("data/mart.db")
 RAW_GLOB = "data/raw/era5_openmeteo/*/daily_tmax_batch*.json"
+PRECIP_GLOB = "data/raw/era5_openmeteo_precip/*/daily_precip_batch*.json"
 
 
 def cell_key(lat: float, lon: float) -> str:
@@ -71,6 +72,141 @@ def published_counts() -> dict[tuple[str, int], float]:
     finally:
         connection.close()
     return {(scope_id, int(year)): float(value) for scope_id, year, value in rows}
+
+
+def reference_precipitation() -> dict[tuple[str, int], tuple[float, int]]:
+    """(cell_id, year) -> (rainfall total mm, longest dry run), from raw JSON only.
+
+    Deliberately not the project's indicator code: this is the second opinion.
+    A year is complete only when it starts on 1 January and ends on 31 December.
+    """
+    observations: dict[str, dict[str, float]] = {}
+    for path in sorted(Path().glob(PRECIP_GLOB)):
+        payload = json.loads(path.read_text())
+        entries = payload if isinstance(payload, list) else [payload]
+        for entry in entries:
+            key = cell_key(float(entry["latitude"]), float(entry["longitude"]))
+            per_cell = observations.setdefault(key, {})
+            for day, value in zip(
+                entry["daily"]["time"], entry["daily"]["precipitation_sum"], strict=True
+            ):
+                if value is not None:
+                    per_cell[day] = float(value)
+
+    values: dict[tuple[str, int], tuple[float, int]] = {}
+    for key, per_cell in observations.items():
+        years: dict[int, list[tuple[str, float]]] = {}
+        for day, value in per_cell.items():
+            years.setdefault(int(day[:4]), []).append((day, value))
+        for year, days in years.items():
+            days.sort()
+            if not (days[0][0].endswith("-01-01") and days[-1][0].endswith("-12-31")):
+                continue
+            total = sum(value for _, value in days)
+            longest = current = 0
+            for _, value in days:
+                if value < 1.0:
+                    current += 1
+                    longest = max(longest, current)
+                else:
+                    current = 0
+            values[(key, year)] = (round(total, 3), longest)
+    return values
+
+
+def published_precipitation() -> dict[tuple[str, int], tuple[float, int]]:
+    connection = sqlite3.connect(DB_PATH)
+    try:
+        rows = connection.execute(
+            """
+            select indicator_id, scope_id, substr(period_start, 1, 4), value
+            from indicator_value
+            where indicator_id in ('annual_precipitation_mm', 'max_consecutive_dry_days')
+              and scope_level = 'grid_cell'
+            """
+        ).fetchall()
+    finally:
+        connection.close()
+    collected: dict[tuple[str, int], dict[str, float]] = {}
+    for indicator_id, scope_id, year, value in rows:
+        key = (scope_id, int(year))
+        collected.setdefault(key, {})[indicator_id] = float(value)
+    return {
+        key: (parts.get("annual_precipitation_mm", float("nan")),
+              int(parts.get("max_consecutive_dry_days", -1)))
+        for key, parts in collected.items()
+    }
+
+
+def sen_slope_per_decade(years: list[int], values: list[float]) -> float:
+    """Median of pairwise slopes, written here so the check shares no code."""
+    slopes = []
+    for i in range(len(values) - 1):
+        for j in range(i + 1, len(values)):
+            slopes.append((values[j] - values[i]) / (years[j] - years[i]))
+    slopes.sort()
+    middle = len(slopes) // 2
+    median = (
+        slopes[middle]
+        if len(slopes) % 2
+        else (slopes[middle - 1] + slopes[middle]) / 2
+    )
+    return median * 10.0
+
+
+def trend_check(
+    reference: dict[tuple[str, int], tuple[float, int]],
+    heat: dict[tuple[str, int], int],
+) -> list[str]:
+    """Recompute each grid-cell slope from the raw annual values.
+
+    The published trend is computed from mart rows; this recomputes from the
+    payloads, so a bug in either the series or the slope shows up as a mismatch.
+    """
+    problems: list[str] = []
+    series: dict[str, dict[int, tuple[float, int]]] = {}
+    for (cell, year), values in reference.items():
+        series.setdefault(cell, {})[year] = values
+
+    heat_series: dict[str, dict[int, int]] = {}
+    for (cell, year), days in heat.items():
+        heat_series.setdefault(cell, {})[year] = days
+
+    expected = {
+        "hot_days_trend_per_decade": ("heat", None),
+        "precipitation_trend_per_decade": ("precip", 0),
+        "dry_days_trend_per_decade": ("precip", 1),
+    }
+    connection = sqlite3.connect(DB_PATH)
+    try:
+        for indicator_id, (source, index) in expected.items():
+            rows = connection.execute(
+                """
+                select scope_id, value from indicator_value
+                where indicator_id = ? and scope_level = 'grid_cell'
+                """,
+                (indicator_id,),
+            ).fetchall()
+            published = {scope_id: float(value) for scope_id, value in rows}
+            cells = heat_series if source == "heat" else series
+            for cell, per_year in cells.items():
+                if cell not in published:
+                    problems.append(f"{indicator_id}: no published trend for {cell}")
+                    continue
+                years = sorted(per_year)
+                if source == "heat":
+                    values = [float(per_year[year]) for year in years]
+                else:
+                    values = [float(per_year[year][index]) for year in years]
+                recomputed = sen_slope_per_decade(years, values)
+                if abs(recomputed - published[cell]) > 0.01:
+                    problems.append(
+                        f"{indicator_id}: {cell} reference={recomputed:.4f} "
+                        f"published={published[cell]:.4f}"
+                    )
+    finally:
+        connection.close()
+    return problems
 
 
 def exposure_check() -> list[str]:
@@ -286,13 +422,45 @@ def main() -> int:
     for problem in flood_problems:
         print(f"  flood: {problem}")
 
-    if mismatched or missing or extra or exposure_problems or flood_problems:
+    print("")
+    reference_precip = reference_precipitation()
+    published_precip = published_precipitation()
+    precip_problems = []
+    for key in sorted(set(reference_precip) | set(published_precip)):
+        want = reference_precip.get(key)
+        got = published_precip.get(key)
+        if want is None or got is None:
+            precip_problems.append(f"{key}: reference={want} published={got}")
+            continue
+        if abs(want[0] - got[0]) > 0.01 or want[1] != got[1]:
+            precip_problems.append(
+                f"{key}: rainfall {want[0]} vs {got[0]}, dry run {want[1]} vs {got[1]}"
+            )
+    print(f"precip cell-years    : {len(reference_precip)}")
+    for problem in precip_problems[:10]:
+        print(f"  precipitation: {problem}")
+
+    print("")
+    trend_problems = trend_check(reference_precip, reference)
+    for problem in trend_problems[:10]:
+        print(f"  trend: {problem}")
+
+    if (
+        mismatched
+        or missing
+        or extra
+        or exposure_problems
+        or flood_problems
+        or precip_problems
+        or trend_problems
+    ):
         print("\nRESULT: FAIL")
         return 1
     print(
         "\nRESULT: PASS — heat cell-years match an independent recount; "
         "exposure wards sum to the municipality; flood wet cells match a "
-        "rasteriser recount and flood ward areas sum to the municipality"
+        "rasteriser recount and flood ward areas sum to the municipality; "
+        "rainfall, dry spells and their slopes match a recount from the raw payloads"
     )
     return 0
 

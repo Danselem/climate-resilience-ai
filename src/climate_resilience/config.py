@@ -49,6 +49,16 @@ class Settings(BaseSettings):
     # endpoint requires it. Cloud deployments set it from Secrets Manager.
     api_key: str | None = None
 
+    # Per-client allowances, in requests per minute. Read routes share one
+    # bucket; /ask has its own because each call costs money.
+    # Report queue. Unset means the worker polls the job table directly; set
+    # means SQS wakes it and the table still holds the state.
+    report_queue_url: str | None = None
+    aws_region: str = "af-south-1"
+
+    rate_limit_per_minute: int = 120
+    ask_rate_limit_per_minute: int = 12
+
     log_level: str = "INFO"
 
     @property

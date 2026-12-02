@@ -139,9 +139,9 @@ output's `quality.warnings`.
   tables only. Drawing a ward choropleth needs a plotting dependency the MVP
   does not otherwise use, and a report without a map is still complete and
   defensible. This is a gap, not a decision.
-- **The queue is a table, not SQS.** `enqueue`/`claim` are the same interface
-  SQS will implement, and the worker is the same entrypoint. Retries, a DLQ and
-  a concurrency cap are not built.
+- **The SQS path is tested against a fake client, never against AWS.** The
+  adapter publishes, receives and acknowledges; redrive to the DLQ depends on
+  message visibility timing, which no test exercises.
 - **No signed URLs and no S3.** Reports are written to `data/reports/` locally.
 - **PDF generation is unmeasured against N3 (≤ 60 s, p95).** A ward report
   renders in a couple of seconds here; the figure has not been recorded.
@@ -192,9 +192,11 @@ output's `quality.warnings`.
 
 ## API
 
-- **No rate limiting and no TLS.** `CRP_API_KEY` gates access, but a token
-  bucket per key (§14.2) and TLS termination are deployment concerns that are
-  not built. Running this on a public address without them would be a mistake.
+- **Rate limiting is per task, not per deployment.** Each API task keeps its own
+  token bucket, so two tasks allow twice the ceiling. A shared limiter needs
+  Redis, which §8.3 defers.
+- **No TLS.** The listener is HTTP; TLS is deployment configuration that is not
+  built.
 - **The assistant endpoint is synchronous.** A single `/ask` blocks a worker for
   1.6–3 s. That is fine at pilot concurrency and wrong at ten concurrent users.
 - **`/documents/search` returns prose with no answer attached.** It is evidence
@@ -222,6 +224,10 @@ output's `quality.warnings`.
   successful call instead of concluding. The tools return the right rows — both
   were checked by hand — so this is assistant behaviour, not analysis. Recorded
   rather than tuned away.
+- **A larger model made it worse, not better.** `nova-lite` failed all four
+  probe questions at the same budget, including two that `nova-micro` answers.
+  The loops are a model-family behaviour at this prompt size, not a capacity
+  problem that more parameters solve.
 - **Nine indicators is where this model starts to struggle.** With a shorter
   tool description it stops looping but mis-selects flood indicators, so the
   explicit list stays and the loops are accepted. A stronger model would remove

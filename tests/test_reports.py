@@ -217,3 +217,52 @@ def test_the_rendered_pdf_contains_the_trends_reading(engine, tmp_path) -> None:
     assert "Climate trends" in text
     assert "not significant" in text
     assert "Pluvial" in text
+
+
+class FakeSqs:
+    def __init__(self, body: str) -> None:
+        self.body = body
+        self.sent: list[str] = []
+        self.deleted: list[str] = []
+
+    def send_message(self, *, QueueUrl: str, MessageBody: str) -> None:  # noqa: N803
+        self.sent.append(MessageBody)
+
+    def receive_message(self, *, QueueUrl: str, MaxNumberOfMessages: int, WaitTimeSeconds: int):  # noqa: N803
+        return {"Messages": [{"Body": self.body, "ReceiptHandle": "receipt-1"}]}
+
+    def delete_message(self, *, QueueUrl: str, ReceiptHandle: str) -> None:  # noqa: N803
+        self.deleted.append(ReceiptHandle)
+
+
+def test_the_sqs_transport_publishes_receives_and_acknowledges() -> None:
+    from climate_resilience.reports.queue import SqsQueue
+
+    fake = FakeSqs("job-123")
+    queue = SqsQueue("https://sqs.example/queue", client=fake)
+
+    queue.publish("job-123")
+    message = queue.receive(wait_seconds=1)
+    assert message == ("job-123", "receipt-1")
+    queue.acknowledge("receipt-1")
+
+    assert fake.sent == ["job-123"]
+    assert fake.deleted == ["receipt-1"]
+
+
+def test_a_sqs_message_is_claimed_by_id_and_cannot_be_claimed_twice(engine) -> None:
+    job_id = jobs.enqueue(engine, "ethekwini")
+
+    first = jobs.claim_one(engine, job_id)
+    second = jobs.claim_one(engine, job_id)
+
+    assert first is not None and first.job_id == job_id
+    assert second is None
+
+
+def test_the_local_transport_sends_nothing(engine) -> None:
+    from climate_resilience.reports.queue import TableQueue
+
+    transport = TableQueue()
+    transport.publish("job-1")
+    assert transport.receive() is None
