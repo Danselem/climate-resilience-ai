@@ -437,9 +437,16 @@ traceback.
 ### Interface
 
 ```bash
-make api     # terminal 1
-make ui      # terminal 2 → http://localhost:8501
+make dev     # database, mart check, API and UI in one process tree
 ```
+
+Ports collide, so they are configuration:
+
+```bash
+CRP_DB_PORT=5434 CRP_API_PORT=8010 make dev
+```
+
+`make up` runs the same stack in containers, which is the deployed shape.
 
 Streamlit over the HTTP API, so the interface cannot compute a value even by
 accident. Four views:

@@ -1,4 +1,4 @@
-.PHONY: sync lint format test check data data-offline build boundaries wards climate mart verify all clean api ui bench report worker
+.PHONY: sync lint format test check data data-offline build boundaries wards climate mart verify all clean api ui dev up bench report worker
 
 sync:
 	uv sync --all-groups
@@ -38,6 +38,16 @@ climate:
 
 mart:
 	uv run climate-resilience mart
+
+# Everything: database, mart check, API, interface. Ctrl-C stops the API too.
+# Ports are configuration because they collide:
+#   CRP_DB_PORT=5434 CRP_API_PORT=8010 make dev
+dev:
+	./scripts/dev.sh
+
+# The deployed shape, in containers.
+up:
+	docker compose up --build db api worker ui
 
 ui:
 	uv run streamlit run src/climate_resilience/ui/run.py --server.port 8501
