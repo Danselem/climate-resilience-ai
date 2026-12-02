@@ -352,7 +352,9 @@ def test_resolve_scope_keeps_a_ward_number_ahead_of_name_matching(engine) -> Non
 def test_resolve_scope_refuses_a_place_it_does_not_hold(engine) -> None:
     seed_boundaries(engine)
 
-    result = resolve_scope(engine, query="Umlazi")
+    # Umlazi resolves now, through the place gazetteer; Umzinto is outside the
+    # municipality and has no gazetteer entry.
+    result = resolve_scope(engine, query="Umzinto")
 
     assert result.status == "insufficient"
     assert result.scopes == []

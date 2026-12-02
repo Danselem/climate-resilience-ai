@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, model_validator
 Basis = Literal["observation", "reanalysis", "projection", "modelled_estimate", "derived"]
 HazardType = Literal["heat", "flood", "fire", "drought", "none"]
 Mechanism = Literal["riverine", "coastal"]
-ScopeLevel = Literal["ward", "municipality", "grid_cell"]
+ScopeLevel = Literal["ward", "municipality", "grid_cell", "place"]
 
 
 class Scope(BaseModel):

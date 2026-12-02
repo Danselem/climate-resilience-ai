@@ -35,6 +35,30 @@ municipality       1980   0.000    2025   2.701
 This is a real heat signal, but it is **not** ward-level: the municipality spans
 five 0.25° grid cells. Read `docs/limitations.md` first.
 
+### Places, not just wards
+
+Planners say "Umlazi", not "ward 84". 444 place names resolve to the wards they
+cover, and an aggregate states its composition:
+
+```
+How many people live in Umlazi?
+→ Umlazi covers 13 wards and has a modelled population of 440,699 people.
+
+How many people in Chatsworth are exposed to the 100-year riverine flood?
+→ 48,689 people in Chatsworth are exposed... (Caveat: riverine and coastal only)
+```
+
+The aggregation rule depends on the indicator, and the rule is printed with the
+answer: **counts are summed**, **percentages are area-weighted** (never a mean of
+ward percentages), and **densities sum detections over total area**. Trends are
+not published per place, because they exist only at municipality and grid-cell
+level.
+
+The gazetteer is authored, committed and reviewable: `data/catalogue/places.json`,
+built by `scripts/build_places.py` from ward place-name lists, with each place
+kept only if its wards form one connected cluster. Its source and vintage are
+recorded, and a place that is not in it is refused rather than guessed.
+
 ### Rainfall and trends
 
 Annual rainfall and the longest dry spell per year, with Sen's slope and

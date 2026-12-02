@@ -213,6 +213,24 @@ def create_app(
             period_year=period_year,
         )
 
+    @app.get("/places", tags=["read"], dependencies=guard)
+    def list_places() -> dict[str, object]:
+        """Place names and the wards each covers, for the scope picker."""
+        from ..tools import places as places_module
+
+        loaded = places_module.load()
+        return {
+            "places": [
+                {
+                    "id": f"place:{place.name.lower().replace(' ', '-')}",
+                    "name": place.name,
+                    "wards": list(place.wards),
+                    "area_km2": place.area_km2,
+                }
+                for place in sorted(loaded.values(), key=lambda item: item.name)
+            ]
+        }
+
     @app.get("/rank", response_model=ToolOutput, tags=["read"], dependencies=guard)
     def rank(
         indicator_id: str,

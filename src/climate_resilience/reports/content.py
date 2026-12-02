@@ -138,8 +138,8 @@ def collect(engine: Engine, scope_query: str) -> ReportData:
     if not data.trends and not heat.envelopes:
         data.climate_unavailable = (
             "Climate series and trends are published for the municipality and "
-            "the five ERA5 grid cells, not per ward: at 0.25° a ward figure "
-            "would describe which grid cell the ward falls in."
+            "the five ERA5 grid cells, not per ward or place: at 0.25° a smaller "
+            "area would describe which grid cell it falls in."
         )
 
     for mechanism in ("riverine", "coastal"):

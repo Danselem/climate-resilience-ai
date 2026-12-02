@@ -204,6 +204,21 @@ output's `quality.warnings`.
   measurement. The separation is enforced in the assistant, not in the API
   contract.
 
+## Places
+
+- **The gazetteer is compiled, not surveyed.** Place names come from a 2026
+  compilation of ward place-name lists, applied to the 2020 ADM4 boundaries.
+  Contiguity filters most vintage noise — a place whose wards scatter is dropped
+  — but it does not prove membership. Each place records its source, and the
+  answer prints the ward list it used.
+- **Coverage is partial.** 444 names, not every suburb. An unknown name is
+  refused; there is no fuzzy matching, because a near-miss is a wrong ward.
+- **A place has no row in the mart.** The aggregate is computed at query time
+  from its wards, so its citation names the place rather than a row key, and
+  `explain` cannot open it.
+- **Trends and climate series are not available per place**, only per
+  municipality and grid cell.
+
 ## Climate series and trends
 
 - **Ward-level climate is not published and cannot be.** ERA5 is 0.25°; five

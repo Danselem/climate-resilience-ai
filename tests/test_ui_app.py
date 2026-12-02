@@ -64,6 +64,11 @@ class StubClient:
     def health(self) -> dict:
         return {"status": "ok", "mart_rows": 1707}
 
+    def get(self, path: str, **params: object) -> dict:
+        if path == "/places":
+            return {"places": []}
+        raise AssertionError(f"unexpected path {path}")
+
     def rank(self, indicator_id: str, **params: object) -> dict:
         return {
             "status": "ok",
@@ -136,5 +141,5 @@ def test_ward_level_heat_is_named_as_unavailable(monkeypatch) -> None:
     run = AppTest.from_file(APP, default_timeout=30).run()
     text = " ".join(element.value for element in run.markdown)
 
-    assert "Not published at ward level" in text
+    assert "Not published for this area" in text
     assert "five cells across the metro" in text

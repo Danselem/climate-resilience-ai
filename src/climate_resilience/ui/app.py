@@ -139,6 +139,8 @@ def _scopes(api: ApiClient) -> list[tuple[str, str]]:
         if scope["level"] == "ward":
             number = scope.get("id", "").rsplit("-", 1)[-1]
             scopes.append((scope["id"], f"Ward {int(number)} · {scope['name']}"))
+    for place in api.get("/places").get("places", []):
+        scopes.append((place["id"], f"{place['name']} · {len(place['wards'])} wards"))
     return scopes
 
 
@@ -160,6 +162,9 @@ def _overview(
     api: ApiClient, scope_id: str, scope_label: str, coverage: dict[str, Any]
 ) -> None:
     name = scope_label.split(" · ")[-1] if scope_label else "eThekwini"
+    if name.endswith("wards"):
+        # A place's picker label is "Umlazi · 13 wards"; the hero wants "Umlazi".
+        name = scope_label.split(" · ")[0]
     name = name.replace(" (municipality)", "")
 
     flood: dict[str, dict[str, dict[int, dict[str, Any]]]] = {}
@@ -256,10 +261,10 @@ def _overview(
                 )
         else:
             st.markdown(
-                "<div class='refusal'><div class='what'>Not published at ward level."
+                "<div class='refusal'><div class='what'>Not published for this area."
                 "</div><div class='missing'>The ERA5 grid is 0.25°, five cells across "
-                "the metro, so a ward figure would describe which cell the ward falls "
-                "in. The municipal series is published.</div></div>",
+                "the metro, so a smaller area would describe which cell it falls in. "
+                "The municipal series is published.</div></div>",
                 unsafe_allow_html=True,
             )
 

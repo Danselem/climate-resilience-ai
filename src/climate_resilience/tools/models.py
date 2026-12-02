@@ -19,7 +19,7 @@ from ..envelope import EvidenceEnvelope
 
 
 class ScopeRef(BaseModel):
-    level: Literal["ward", "municipality", "grid_cell"]
+    level: Literal["ward", "municipality", "grid_cell", "place"]
     id: str
     name: str
     ward_number: int | None = None

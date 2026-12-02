@@ -1,0 +1,2809 @@
+{
+  "caveat": "Place names come from a 2026 compilation while the geometry is the 2020 ADM4 layer. Contiguity filters most vintage noise but does not prove the membership; each place names its source and the report prints the ward list it used.",
+  "method": "Ward place-name lists fetched from the source, restricted to wards present in the pilot's 2020 boundary layer, and kept only when the member wards form one connected cluster. Wards 111-112 of the 2026 delimitation are outside this layer and are dropped.",
+  "places": {
+    "Acorn": {
+      "area_km2": 7.682,
+      "wards": [
+        14
+      ]
+    },
+    "Adams Mission": {
+      "area_km2": 91.059,
+      "wards": [
+        96
+      ]
+    },
+    "Adams Rural": {
+      "area_km2": 115.328,
+      "wards": [
+        67,
+        96
+      ]
+    },
+    "Albany": {
+      "area_km2": 68.542,
+      "wards": [
+        8
+      ]
+    },
+    "Albany Grove": {
+      "area_km2": 68.542,
+      "wards": [
+        8
+      ]
+    },
+    "Albina": {
+      "area_km2": 68.542,
+      "wards": [
+        8
+      ]
+    },
+    "Alexander Park": {
+      "area_km2": 22.428,
+      "wards": [
+        15
+      ]
+    },
+    "Amagcino": {
+      "area_km2": 51.825,
+      "wards": [
+        98
+      ]
+    },
+    "Amanzimtoti": {
+      "area_km2": 18.207,
+      "wards": [
+        93
+      ]
+    },
+    "Amatikwe Area 8": {
+      "area_km2": 24.87,
+      "wards": [
+        56
+      ]
+    },
+    "Amatikwe Area 9": {
+      "area_km2": 24.87,
+      "wards": [
+        56
+      ]
+    },
+    "Arena Park": {
+      "area_km2": 8.923,
+      "wards": [
+        73
+      ]
+    },
+    "Ashley": {
+      "area_km2": 14.327,
+      "wards": [
+        16
+      ]
+    },
+    "Athlone": {
+      "area_km2": 13.27,
+      "wards": [
+        36
+      ]
+    },
+    "Atholl Heights": {
+      "area_km2": 11.833,
+      "wards": [
+        92
+      ]
+    },
+    "Austerville": {
+      "area_km2": 5.939,
+      "wards": [
+        68
+      ]
+    },
+    "Avoca": {
+      "area_km2": 13.734,
+      "wards": [
+        34
+      ]
+    },
+    "Avoca Hills": {
+      "area_km2": 1.474,
+      "wards": [
+        39
+      ]
+    },
+    "Baphehli": {
+      "area_km2": 29.238,
+      "wards": [
+        109
+      ]
+    },
+    "Bayhead": {
+      "area_km2": 25.731,
+      "wards": [
+        32
+      ]
+    },
+    "Bayview": {
+      "area_km2": 7.657,
+      "wards": [
+        69
+      ]
+    },
+    "Beachwood": {
+      "area_km2": 13.27,
+      "wards": [
+        36
+      ]
+    },
+    "Belvedere": {
+      "area_km2": 43.001,
+      "wards": [
+        61
+      ]
+    },
+    "Belvedere Ext 1": {
+      "area_km2": 68.542,
+      "wards": [
+        8
+      ]
+    },
+    "Berea": {
+      "area_km2": 33.943,
+      "wards": [
+        27,
+        28,
+        31,
+        33,
+        101
+      ]
+    },
+    "Berea West": {
+      "area_km2": 13.47,
+      "wards": [
+        30
+      ]
+    },
+    "Berkshire Downs": {
+      "area_km2": 8.01,
+      "wards": [
+        21
+      ]
+    },
+    "Berrel": {
+      "area_km2": 56.926,
+      "wards": [
+        9
+      ]
+    },
+    "Beverley Hills": {
+      "area_km2": 13.47,
+      "wards": [
+        30
+      ]
+    },
+    "Bhekulwandle": {
+      "area_km2": 29.238,
+      "wards": [
+        109
+      ]
+    },
+    "Blackburn": {
+      "area_km2": 176.459,
+      "wards": [
+        35,
+        58,
+        102,
+        106
+      ]
+    },
+    "Blackburn Village": {
+      "area_km2": 22.306,
+      "wards": [
+        102
+      ]
+    },
+    "Bluff": {
+      "area_km2": 24.051,
+      "wards": [
+        66,
+        68
+      ]
+    },
+    "Bonela": {
+      "area_km2": 13.47,
+      "wards": [
+        30
+      ]
+    },
+    "Botha's Hill": {
+      "area_km2": 96.024,
+      "wards": [
+        103
+      ]
+    },
+    "Bottlebrush": {
+      "area_km2": 5.489,
+      "wards": [
+        71
+      ]
+    },
+    "Bottlebrush informal settlement": {
+      "area_km2": 5.489,
+      "wards": [
+        71
+      ]
+    },
+    "Briardale": {
+      "area_km2": 10.657,
+      "wards": [
+        11
+      ]
+    },
+    "Briardene Informal Settlement": {
+      "area_km2": 13.27,
+      "wards": [
+        36
+      ]
+    },
+    "Bridge City": {
+      "area_km2": 3.497,
+      "wards": [
+        54
+      ]
+    },
+    "Brighton Beach": {
+      "area_km2": 18.113,
+      "wards": [
+        66
+      ]
+    },
+    "Brookdale": {
+      "area_km2": 5.612,
+      "wards": [
+        51
+      ]
+    },
+    "Buena Vista": {
+      "area_km2": 17.396,
+      "wards": [
+        97
+      ]
+    },
+    "Buffels Bosch": {
+      "area_km2": 20.003,
+      "wards": [
+        63
+      ]
+    },
+    "Buffelsdraai": {
+      "area_km2": 60.891,
+      "wards": [
+        59
+      ]
+    },
+    "Burbreeze": {
+      "area_km2": 16.341,
+      "wards": [
+        62
+      ]
+    },
+    "Burlington Heights": {
+      "area_km2": 18.56,
+      "wards": [
+        65
+      ]
+    },
+    "Bux Farm": {
+      "area_km2": 96.024,
+      "wards": [
+        103
+      ]
+    },
+    "Caneside": {
+      "area_km2": 5.612,
+      "wards": [
+        51
+      ]
+    },
+    "Carrington Heights": {
+      "area_km2": 7.097,
+      "wards": [
+        33
+      ]
+    },
+    "Cato Crest": {
+      "area_km2": 6.646,
+      "wards": [
+        101
+      ]
+    },
+    "Cato Manor": {
+      "area_km2": 5.217,
+      "wards": [
+        29
+      ]
+    },
+    "Cato Ridge": {
+      "area_km2": 89.045,
+      "wards": [
+        1
+      ]
+    },
+    "Caversham Glen": {
+      "area_km2": 14.327,
+      "wards": [
+        16
+      ]
+    },
+    "Centenary Park": {
+      "area_km2": 8.471,
+      "wards": [
+        48
+      ]
+    },
+    "Chatsworth": {
+      "area_km2": 113.978,
+      "wards": [
+        17,
+        64,
+        65,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        77
+      ]
+    },
+    "Chelmsfordville": {
+      "area_km2": 36.151,
+      "wards": [
+        10
+      ]
+    },
+    "Chesterville": {
+      "area_km2": 16.931,
+      "wards": [
+        24
+      ]
+    },
+    "Chris Hani": {
+      "area_km2": 2.436,
+      "wards": [
+        22
+      ]
+    },
+    "Cibane": {
+      "area_km2": 160.934,
+      "wards": [
+        2
+      ]
+    },
+    "Clairwood": {
+      "area_km2": 25.731,
+      "wards": [
+        32
+      ]
+    },
+    "Clansthal": {
+      "area_km2": 80.553,
+      "wards": [
+        99
+      ]
+    },
+    "Clare Hills": {
+      "area_km2": 8.782,
+      "wards": [
+        25
+      ]
+    },
+    "Clayfield": {
+      "area_km2": 8.471,
+      "wards": [
+        48
+      ]
+    },
+    "Clermont": {
+      "area_km2": 14.268,
+      "wards": [
+        22,
+        92
+      ]
+    },
+    "Clermont Emngeni": {
+      "area_km2": 14.268,
+      "wards": [
+        22,
+        92
+      ]
+    },
+    "Cliffdale": {
+      "area_km2": 96.024,
+      "wards": [
+        103
+      ]
+    },
+    "Clifton Heights": {
+      "area_km2": 198.618,
+      "wards": [
+        100
+      ]
+    },
+    "Coffee Farm": {
+      "area_km2": 8.925,
+      "wards": [
+        12
+      ]
+    },
+    "Congella": {
+      "area_km2": 25.731,
+      "wards": [
+        32
+      ]
+    },
+    "Congo": {
+      "area_km2": 56.926,
+      "wards": [
+        9
+      ]
+    },
+    "Corovoca Township": {
+      "area_km2": 1.474,
+      "wards": [
+        39
+      ]
+    },
+    "Country Club Beach": {
+      "area_km2": 11.089,
+      "wards": [
+        27
+      ]
+    },
+    "Cowies Hill": {
+      "area_km2": 25.772,
+      "wards": [
+        18
+      ]
+    },
+    "Cowies Hill Park": {
+      "area_km2": 25.772,
+      "wards": [
+        18
+      ]
+    },
+    "Craigieburn": {
+      "area_km2": 80.553,
+      "wards": [
+        99
+      ]
+    },
+    "Craigieburn Mine": {
+      "area_km2": 80.553,
+      "wards": [
+        99
+      ]
+    },
+    "Croftdene": {
+      "area_km2": 8.923,
+      "wards": [
+        73
+      ]
+    },
+    "Cuba": {
+      "area_km2": 4.854,
+      "wards": [
+        53
+      ]
+    },
+    "Danganya": {
+      "area_km2": 51.825,
+      "wards": [
+        98
+      ]
+    },
+    "Dassenhoek": {
+      "area_km2": 7.682,
+      "wards": [
+        14
+      ]
+    },
+    "Dawncliffe": {
+      "area_km2": 16.931,
+      "wards": [
+        24
+      ]
+    },
+    "Demat": {
+      "area_km2": 18.661,
+      "wards": [
+        72
+      ]
+    },
+    "Denge": {
+      "area_km2": 89.045,
+      "wards": [
+        1
+      ]
+    },
+    "Diphini": {
+      "area_km2": 63.178,
+      "wards": [
+        4
+      ]
+    },
+    "Doon Heights": {
+      "area_km2": 17.396,
+      "wards": [
+        97
+      ]
+    },
+    "Doornrug": {
+      "area_km2": 89.045,
+      "wards": [
+        1
+      ]
+    },
+    "Duffs Road": {
+      "area_km2": 1.474,
+      "wards": [
+        39
+      ]
+    },
+    "Durban Central": {
+      "area_km2": 3.338,
+      "wards": [
+        28
+      ]
+    },
+    "Durban Harbour": {
+      "area_km2": 25.731,
+      "wards": [
+        32
+      ]
+    },
+    "Durban North": {
+      "area_km2": 77.597,
+      "wards": [
+        34,
+        35,
+        36,
+        110
+      ]
+    },
+    "Durban South": {
+      "area_km2": 97.958,
+      "wards": [
+        32,
+        64,
+        65,
+        69,
+        75,
+        90
+      ]
+    },
+    "Eastbury": {
+      "area_km2": 7.345,
+      "wards": [
+        49
+      ]
+    },
+    "Ebhodini": {
+      "area_km2": 18.207,
+      "wards": [
+        93
+      ]
+    },
+    "Egwadeni Section": {
+      "area_km2": 64.774,
+      "wards": [
+        7
+      ]
+    },
+    "Ekuthuleni": {
+      "area_km2": 11.429,
+      "wards": [
+        19
+      ]
+    },
+    "Emachobeni": {
+      "area_km2": 17.485,
+      "wards": [
+        44
+      ]
+    },
+    "Emagezeni": {
+      "area_km2": 64.774,
+      "wards": [
+        7
+      ]
+    },
+    "Emahlabathini": {
+      "area_km2": 18.207,
+      "wards": [
+        93
+      ]
+    },
+    "Emakhazini": {
+      "area_km2": 24.269,
+      "wards": [
+        67
+      ]
+    },
+    "Emakhosini": {
+      "area_km2": 1.737,
+      "wards": [
+        46
+      ]
+    },
+    "Emalangeni": {
+      "area_km2": 9.325,
+      "wards": [
+        91
+      ]
+    },
+    "Emansomini": {
+      "area_km2": 24.269,
+      "wards": [
+        67
+      ]
+    },
+    "Emberton": {
+      "area_km2": 36.151,
+      "wards": [
+        10
+      ]
+    },
+    "Emgangeni": {
+      "area_km2": 231.61,
+      "wards": [
+        105
+      ]
+    },
+    "Emgidweni": {
+      "area_km2": 3.132,
+      "wards": [
+        104
+      ]
+    },
+    "Emlandweni": {
+      "area_km2": 3.132,
+      "wards": [
+        104
+      ]
+    },
+    "Emlanjeni": {
+      "area_km2": 3.169,
+      "wards": [
+        40
+      ]
+    },
+    "Emsahweni": {
+      "area_km2": 91.059,
+      "wards": [
+        96
+      ]
+    },
+    "Enkanyisweni": {
+      "area_km2": 1.737,
+      "wards": [
+        46
+      ]
+    },
+    "Enkanyiswini Shozi": {
+      "area_km2": 91.059,
+      "wards": [
+        96
+      ]
+    },
+    "Epitoli": {
+      "area_km2": 8.925,
+      "wards": [
+        12
+      ]
+    },
+    "Esibubulungu": {
+      "area_km2": 3.169,
+      "wards": [
+        40
+      ]
+    },
+    "Esidweni": {
+      "area_km2": 11.1,
+      "wards": [
+        84
+      ]
+    },
+    "Esikhelekehleni": {
+      "area_km2": 63.178,
+      "wards": [
+        4
+      ]
+    },
+    "Everest Heights": {
+      "area_km2": 24.994,
+      "wards": [
+        60
+      ]
+    },
+    "Everton": {
+      "area_km2": 36.151,
+      "wards": [
+        10
+      ]
+    },
+    "Ezikhalini": {
+      "area_km2": 7.544,
+      "wards": [
+        45,
+        47
+      ]
+    },
+    "Ezilwaneni": {
+      "area_km2": 3.132,
+      "wards": [
+        104
+      ]
+    },
+    "Ezimangweni": {
+      "area_km2": 2.593,
+      "wards": [
+        107
+      ]
+    },
+    "Ezimbokodweni": {
+      "area_km2": 27.826,
+      "wards": [
+        93,
+        94
+      ]
+    },
+    "Ezitendeni": {
+      "area_km2": 9.325,
+      "wards": [
+        91
+      ]
+    },
+    "Fairbreeze": {
+      "area_km2": 16.341,
+      "wards": [
+        62
+      ]
+    },
+    "Fernleigh Lodge": {
+      "area_km2": 11.089,
+      "wards": [
+        27
+      ]
+    },
+    "Field's Hill": {
+      "area_km2": 36.151,
+      "wards": [
+        10
+      ]
+    },
+    "Flamingo Heights": {
+      "area_km2": 43.001,
+      "wards": [
+        61
+      ]
+    },
+    "Folweni": {
+      "area_km2": 7.261,
+      "wards": [
+        95
+      ]
+    },
+    "Folweni A": {
+      "area_km2": 7.261,
+      "wards": [
+        95
+      ]
+    },
+    "Folweni B": {
+      "area_km2": 7.261,
+      "wards": [
+        95
+      ]
+    },
+    "Folweni C": {
+      "area_km2": 7.261,
+      "wards": [
+        95
+      ]
+    },
+    "Foresthaven": {
+      "area_km2": 4.538,
+      "wards": [
+        50
+      ]
+    },
+    "Fosaville": {
+      "area_km2": 10.657,
+      "wards": [
+        11
+      ]
+    },
+    "Fynnland": {
+      "area_km2": 18.113,
+      "wards": [
+        66
+      ]
+    },
+    "Gasa Section": {
+      "area_km2": 63.178,
+      "wards": [
+        4
+      ]
+    },
+    "Georgedale": {
+      "area_km2": 44.031,
+      "wards": [
+        5
+      ]
+    },
+    "Gillitts": {
+      "area_km2": 100.925,
+      "wards": [
+        7,
+        10
+      ]
+    },
+    "Glebe": {
+      "area_km2": 17.485,
+      "wards": [
+        44
+      ]
+    },
+    "Glen Hills": {
+      "area_km2": 15.131,
+      "wards": [
+        110
+      ]
+    },
+    "Glenmore": {
+      "area_km2": 7.097,
+      "wards": [
+        33
+      ]
+    },
+    "Glenwood": {
+      "area_km2": 7.097,
+      "wards": [
+        33
+      ]
+    },
+    "Golokodo": {
+      "area_km2": 41.149,
+      "wards": [
+        67,
+        94,
+        95
+      ]
+    },
+    "Golomi": {
+      "area_km2": 16.341,
+      "wards": [
+        62
+      ]
+    },
+    "Goqokazi": {
+      "area_km2": 24.87,
+      "wards": [
+        56
+      ]
+    },
+    "Greenbury": {
+      "area_km2": 8.471,
+      "wards": [
+        48
+      ]
+    },
+    "Greenwood Park": {
+      "area_km2": 13.734,
+      "wards": [
+        34
+      ]
+    },
+    "Greyville": {
+      "area_km2": 3.338,
+      "wards": [
+        28
+      ]
+    },
+    "Grove End": {
+      "area_km2": 4.538,
+      "wards": [
+        50
+      ]
+    },
+    "Gunjini": {
+      "area_km2": 60.891,
+      "wards": [
+        59
+      ]
+    },
+    "Gwala": {
+      "area_km2": 43.001,
+      "wards": [
+        61
+      ]
+    },
+    "Hagart Road Industrial": {
+      "area_km2": 14.327,
+      "wards": [
+        16
+      ]
+    },
+    "Hambanathi": {
+      "area_km2": 43.001,
+      "wards": [
+        61
+      ]
+    },
+    "Hambanati": {
+      "area_km2": 16.341,
+      "wards": [
+        62
+      ]
+    },
+    "Hammarsdale": {
+      "area_km2": 63.178,
+      "wards": [
+        4
+      ]
+    },
+    "Havenside": {
+      "area_km2": 7.657,
+      "wards": [
+        69
+      ]
+    },
+    "Hawaan Forest Estate": {
+      "area_km2": 35.461,
+      "wards": [
+        35
+      ]
+    },
+    "Herrwood Park": {
+      "area_km2": 35.461,
+      "wards": [
+        35
+      ]
+    },
+    "Hillcrest": {
+      "area_km2": 190.242,
+      "wards": [
+        7,
+        8,
+        9
+      ]
+    },
+    "Hillcrest Park": {
+      "area_km2": 68.542,
+      "wards": [
+        8
+      ]
+    },
+    "Hillgrove": {
+      "area_km2": 12.52,
+      "wards": [
+        37
+      ]
+    },
+    "Illovo Glen": {
+      "area_km2": 17.396,
+      "wards": [
+        97
+      ]
+    },
+    "Illovo North": {
+      "area_km2": 29.238,
+      "wards": [
+        109
+      ]
+    },
+    "Inanda": {
+      "area_km2": 24.87,
+      "wards": [
+        56
+      ]
+    },
+    "Inanda A": {
+      "area_km2": 145.35,
+      "wards": [
+        3,
+        42,
+        44,
+        47,
+        54,
+        55,
+        56,
+        57,
+        107
+      ]
+    },
+    "Inchanga": {
+      "area_km2": 63.178,
+      "wards": [
+        4
+      ]
+    },
+    "Inkangala": {
+      "area_km2": 160.934,
+      "wards": [
+        2
+      ]
+    },
+    "Iqadi B": {
+      "area_km2": 17.485,
+      "wards": [
+        44
+      ]
+    },
+    "Isipingo": {
+      "area_km2": 26.003,
+      "wards": [
+        76,
+        90
+      ]
+    },
+    "Isipingo Beach": {
+      "area_km2": 22.788,
+      "wards": [
+        90
+      ]
+    },
+    "Izwelisha": {
+      "area_km2": 24.269,
+      "wards": [
+        67
+      ]
+    },
+    "Jacobs": {
+      "area_km2": 5.939,
+      "wards": [
+        68
+      ]
+    },
+    "Joe Slovo": {
+      "area_km2": 7.061,
+      "wards": [
+        75
+      ]
+    },
+    "Kamba": {
+      "area_km2": 44.031,
+      "wards": [
+        5
+      ]
+    },
+    "Kennedy Road": {
+      "area_km2": 8.782,
+      "wards": [
+        25
+      ]
+    },
+    "Kenville": {
+      "area_km2": 13.734,
+      "wards": [
+        34
+      ]
+    },
+    "Kharwastan": {
+      "area_km2": 7.201,
+      "wards": [
+        70
+      ]
+    },
+    "Kingsburgh": {
+      "area_km2": 17.396,
+      "wards": [
+        97
+      ]
+    },
+    "Klaarwater": {
+      "area_km2": 18.661,
+      "wards": [
+        72
+      ]
+    },
+    "Kloof": {
+      "area_km2": 47.58,
+      "wards": [
+        10,
+        19
+      ]
+    },
+    "Kwa-Rwayi": {
+      "area_km2": 231.61,
+      "wards": [
+        105
+      ]
+    },
+    "KwaDabeka": {
+      "area_km2": 30.826,
+      "wards": [
+        19,
+        20,
+        22,
+        92
+      ]
+    },
+    "KwaDabeka A": {
+      "area_km2": 5.129,
+      "wards": [
+        20
+      ]
+    },
+    "KwaDabeka B": {
+      "area_km2": 11.833,
+      "wards": [
+        92
+      ]
+    },
+    "KwaDabeka C": {
+      "area_km2": 5.129,
+      "wards": [
+        20
+      ]
+    },
+    "KwaDabeka D": {
+      "area_km2": 5.129,
+      "wards": [
+        20
+      ]
+    },
+    "KwaDabeka E": {
+      "area_km2": 5.129,
+      "wards": [
+        20
+      ]
+    },
+    "KwaDabeka G": {
+      "area_km2": 11.429,
+      "wards": [
+        19
+      ]
+    },
+    "KwaDabeka H": {
+      "area_km2": 11.429,
+      "wards": [
+        19
+      ]
+    },
+    "KwaDabeka K": {
+      "area_km2": 5.129,
+      "wards": [
+        20
+      ]
+    },
+    "KwaDabeka L": {
+      "area_km2": 2.436,
+      "wards": [
+        22
+      ]
+    },
+    "KwaDabeka R": {
+      "area_km2": 11.429,
+      "wards": [
+        19
+      ]
+    },
+    "KwaDabeka S": {
+      "area_km2": 2.436,
+      "wards": [
+        22
+      ]
+    },
+    "KwaHlongwa": {
+      "area_km2": 24.269,
+      "wards": [
+        67
+      ]
+    },
+    "KwaLandeza": {
+      "area_km2": 44.031,
+      "wards": [
+        5
+      ]
+    },
+    "KwaLinda": {
+      "area_km2": 8.925,
+      "wards": [
+        12
+      ]
+    },
+    "KwaMakhutha": {
+      "area_km2": 9.619,
+      "wards": [
+        94
+      ]
+    },
+    "KwaMashu": {
+      "area_km2": 38.761,
+      "wards": [
+        39,
+        40,
+        41,
+        45,
+        46,
+        47,
+        54,
+        104,
+        110
+      ]
+    },
+    "KwaMashu A": {
+      "area_km2": 3.211,
+      "wards": [
+        39,
+        46
+      ]
+    },
+    "KwaMashu J": {
+      "area_km2": 3.077,
+      "wards": [
+        41
+      ]
+    },
+    "KwaMashu K": {
+      "area_km2": 3.077,
+      "wards": [
+        41
+      ]
+    },
+    "KwaMashu M": {
+      "area_km2": 3.151,
+      "wards": [
+        47
+      ]
+    },
+    "KwaMashu N": {
+      "area_km2": 4.392,
+      "wards": [
+        45
+      ]
+    },
+    "KwaMashu P": {
+      "area_km2": 4.392,
+      "wards": [
+        45
+      ]
+    },
+    "KwaMashu Q": {
+      "area_km2": 4.888,
+      "wards": [
+        46,
+        47
+      ]
+    },
+    "KwaMtamtengayo": {
+      "area_km2": 198.618,
+      "wards": [
+        100
+      ]
+    },
+    "KwaNdengezi": {
+      "area_km2": 16.607,
+      "wards": [
+        12,
+        14
+      ]
+    },
+    "KwaQumbu": {
+      "area_km2": 231.61,
+      "wards": [
+        105
+      ]
+    },
+    "KwaSunduzwayo": {
+      "area_km2": 231.61,
+      "wards": [
+        105
+      ]
+    },
+    "Kwamgaga": {
+      "area_km2": 3.647,
+      "wards": [
+        78
+      ]
+    },
+    "Kwantamnteng": {
+      "area_km2": 198.618,
+      "wards": [
+        100
+      ]
+    },
+    "La Mercy": {
+      "area_km2": 106.39,
+      "wards": [
+        58
+      ]
+    },
+    "Lamont": {
+      "area_km2": 3.565,
+      "wards": [
+        74
+      ]
+    },
+    "Lamontville": {
+      "area_km2": 10.626,
+      "wards": [
+        74,
+        75
+      ]
+    },
+    "Langeni": {
+      "area_km2": 96.024,
+      "wards": [
+        103
+      ]
+    },
+    "Lenham": {
+      "area_km2": 4.679,
+      "wards": [
+        52
+      ]
+    },
+    "Lindelani C": {
+      "area_km2": 4.392,
+      "wards": [
+        45
+      ]
+    },
+    "Lindelani D": {
+      "area_km2": 9.689,
+      "wards": [
+        38,
+        43
+      ]
+    },
+    "Lindley": {
+      "area_km2": 5.251,
+      "wards": [
+        55
+      ]
+    },
+    "Longcroft": {
+      "area_km2": 7.345,
+      "wards": [
+        49
+      ]
+    },
+    "Lotus Park": {
+      "area_km2": 22.788,
+      "wards": [
+        90
+      ]
+    },
+    "Lotusville": {
+      "area_km2": 12.301,
+      "wards": [
+        106
+      ]
+    },
+    "Lower Illovo": {
+      "area_km2": 51.825,
+      "wards": [
+        98
+      ]
+    },
+    "Lower Kennedy Road": {
+      "area_km2": 8.782,
+      "wards": [
+        25
+      ]
+    },
+    "Lower Manaza": {
+      "area_km2": 9.684,
+      "wards": [
+        108
+      ]
+    },
+    "Lusaka": {
+      "area_km2": 3.647,
+      "wards": [
+        78
+      ]
+    },
+    "Lusaka 1": {
+      "area_km2": 4.854,
+      "wards": [
+        53
+      ]
+    },
+    "Lusaka 2": {
+      "area_km2": 4.854,
+      "wards": [
+        53
+      ]
+    },
+    "Lusaka Block D": {
+      "area_km2": 7.682,
+      "wards": [
+        14
+      ]
+    },
+    "Mabedlane A": {
+      "area_km2": 160.934,
+      "wards": [
+        2
+      ]
+    },
+    "Mabedlane C": {
+      "area_km2": 160.934,
+      "wards": [
+        2
+      ]
+    },
+    "Madundube": {
+      "area_km2": 91.059,
+      "wards": [
+        96
+      ]
+    },
+    "Magabeni": {
+      "area_km2": 80.553,
+      "wards": [
+        99
+      ]
+    },
+    "Maidstone": {
+      "area_km2": 16.341,
+      "wards": [
+        62
+      ]
+    },
+    "Malaba Hills": {
+      "area_km2": 3.215,
+      "wards": [
+        76
+      ]
+    },
+    "Malagazi": {
+      "area_km2": 27.826,
+      "wards": [
+        93,
+        94
+      ]
+    },
+    "Malukazi": {
+      "area_km2": 8.878,
+      "wards": [
+        86,
+        89
+      ]
+    },
+    "Mancane": {
+      "area_km2": 18.207,
+      "wards": [
+        93
+      ]
+    },
+    "Manors": {
+      "area_km2": 8.01,
+      "wards": [
+        21
+      ]
+    },
+    "Mariann": {
+      "area_km2": 10.415,
+      "wards": [
+        13
+      ]
+    },
+    "Marmic": {
+      "area_km2": 12.301,
+      "wards": [
+        106
+      ]
+    },
+    "Matabetule": {
+      "area_km2": 9.684,
+      "wards": [
+        108
+      ]
+    },
+    "Mawothi": {
+      "area_km2": 175.793,
+      "wards": [
+        3,
+        53,
+        56,
+        57,
+        59
+      ]
+    },
+    "Mawothi SP1": {
+      "area_km2": 4.112,
+      "wards": [
+        57
+      ]
+    },
+    "Merebank": {
+      "area_km2": 5.939,
+      "wards": [
+        68
+      ]
+    },
+    "Merebank East": {
+      "area_km2": 5.939,
+      "wards": [
+        68
+      ]
+    },
+    "Merewent": {
+      "area_km2": 5.939,
+      "wards": [
+        68
+      ]
+    },
+    "Mgandeni": {
+      "area_km2": 242.0,
+      "wards": [
+        2,
+        3
+      ]
+    },
+    "Mgezanyoni": {
+      "area_km2": 160.934,
+      "wards": [
+        2
+      ]
+    },
+    "Mkholombe": {
+      "area_km2": 96.024,
+      "wards": [
+        103
+      ]
+    },
+    "Mobeni East": {
+      "area_km2": 7.061,
+      "wards": [
+        75
+      ]
+    },
+    "Mobeni Heights": {
+      "area_km2": 7.657,
+      "wards": [
+        69
+      ]
+    },
+    "Mobeni West": {
+      "area_km2": 7.061,
+      "wards": [
+        75
+      ]
+    },
+    "Molweni": {
+      "area_km2": 56.926,
+      "wards": [
+        9
+      ]
+    },
+    "Montclair": {
+      "area_km2": 16.16,
+      "wards": [
+        64
+      ]
+    },
+    "Montford": {
+      "area_km2": 16.668,
+      "wards": [
+        73,
+        77
+      ]
+    },
+    "Moorten": {
+      "area_km2": 18.661,
+      "wards": [
+        72
+      ]
+    },
+    "Moorton": {
+      "area_km2": 5.489,
+      "wards": [
+        71
+      ]
+    },
+    "Moseley": {
+      "area_km2": 20.003,
+      "wards": [
+        63
+      ]
+    },
+    "Mount Edgecombe": {
+      "area_km2": 37.438,
+      "wards": [
+        102,
+        110
+      ]
+    },
+    "Mount Edgecombe Country Estate 1": {
+      "area_km2": 22.306,
+      "wards": [
+        102
+      ]
+    },
+    "Mount Vernon": {
+      "area_km2": 18.56,
+      "wards": [
+        65
+      ]
+    },
+    "Mowat": {
+      "area_km2": 16.16,
+      "wards": [
+        64
+      ]
+    },
+    "Mpola B": {
+      "area_km2": 10.415,
+      "wards": [
+        13
+      ]
+    },
+    "Mpumalanga": {
+      "area_km2": 132.169,
+      "wards": [
+        4,
+        5,
+        6,
+        91
+      ]
+    },
+    "Mpumalanga C": {
+      "area_km2": 15.635,
+      "wards": [
+        6
+      ]
+    },
+    "Mpumalanga D": {
+      "area_km2": 15.635,
+      "wards": [
+        6
+      ]
+    },
+    "Mpumalanga E": {
+      "area_km2": 15.635,
+      "wards": [
+        6
+      ]
+    },
+    "Mpumalanga East": {
+      "area_km2": 9.325,
+      "wards": [
+        91
+      ]
+    },
+    "Mpumalanga F": {
+      "area_km2": 9.325,
+      "wards": [
+        91
+      ]
+    },
+    "Mpumalanga G": {
+      "area_km2": 9.325,
+      "wards": [
+        91
+      ]
+    },
+    "Mpumalanga H": {
+      "area_km2": 15.635,
+      "wards": [
+        6
+      ]
+    },
+    "Mshayazafe": {
+      "area_km2": 5.251,
+      "wards": [
+        55
+      ]
+    },
+    "Musgrave": {
+      "area_km2": 5.772,
+      "wards": [
+        31
+      ]
+    },
+    "Nagina": {
+      "area_km2": 10.415,
+      "wards": [
+        13
+      ]
+    },
+    "Namibia": {
+      "area_km2": 4.854,
+      "wards": [
+        53
+      ]
+    },
+    "New City": {
+      "area_km2": 9.619,
+      "wards": [
+        94
+      ]
+    },
+    "New Dawn Park": {
+      "area_km2": 10.657,
+      "wards": [
+        11
+      ]
+    },
+    "New Glasgow": {
+      "area_km2": 24.994,
+      "wards": [
+        60
+      ]
+    },
+    "Newlands": {
+      "area_km2": 12.52,
+      "wards": [
+        37
+      ]
+    },
+    "Newlands West": {
+      "area_km2": 23.177,
+      "wards": [
+        11,
+        37
+      ]
+    },
+    "Newtown B": {
+      "area_km2": 5.251,
+      "wards": [
+        55
+      ]
+    },
+    "Newtown C": {
+      "area_km2": 2.593,
+      "wards": [
+        107
+      ]
+    },
+    "Ngonweni": {
+      "area_km2": 81.066,
+      "wards": [
+        3
+      ]
+    },
+    "Ngqungqulu": {
+      "area_km2": 56.926,
+      "wards": [
+        9
+      ]
+    },
+    "Nhlungwane": {
+      "area_km2": 3.151,
+      "wards": [
+        47
+      ]
+    },
+    "Nirvana Hills": {
+      "area_km2": 20.003,
+      "wards": [
+        63
+      ]
+    },
+    "Nkomokazi": {
+      "area_km2": 198.618,
+      "wards": [
+        100
+      ]
+    },
+    "Nkwali": {
+      "area_km2": 51.825,
+      "wards": [
+        98
+      ]
+    },
+    "North Beach": {
+      "area_km2": 7.046,
+      "wards": [
+        26
+      ]
+    },
+    "Northcroft": {
+      "area_km2": 7.345,
+      "wards": [
+        49
+      ]
+    },
+    "Northdene": {
+      "area_km2": 20.003,
+      "wards": [
+        63
+      ]
+    },
+    "Nqobane": {
+      "area_km2": 198.618,
+      "wards": [
+        100
+      ]
+    },
+    "Ntukuso": {
+      "area_km2": 89.045,
+      "wards": [
+        1
+      ]
+    },
+    "Ntuzuma": {
+      "area_km2": 23.077,
+      "wards": [
+        38,
+        41,
+        42,
+        43,
+        45,
+        107
+      ]
+    },
+    "Ntuzuma A": {
+      "area_km2": 5.214,
+      "wards": [
+        38
+      ]
+    },
+    "Ntuzuma B": {
+      "area_km2": 5.214,
+      "wards": [
+        38
+      ]
+    },
+    "Ntuzuma C": {
+      "area_km2": 4.475,
+      "wards": [
+        43
+      ]
+    },
+    "Ntuzuma E": {
+      "area_km2": 4.475,
+      "wards": [
+        43
+      ]
+    },
+    "Ntuzuma F": {
+      "area_km2": 7.8,
+      "wards": [
+        42,
+        43
+      ]
+    },
+    "Ntuzuma G": {
+      "area_km2": 3.326,
+      "wards": [
+        42
+      ]
+    },
+    "Ntuzuma H": {
+      "area_km2": 2.593,
+      "wards": [
+        107
+      ]
+    },
+    "Nungwane": {
+      "area_km2": 91.059,
+      "wards": [
+        96
+      ]
+    },
+    "Ocean View": {
+      "area_km2": 18.113,
+      "wards": [
+        66
+      ]
+    },
+    "Odidini": {
+      "area_km2": 231.61,
+      "wards": [
+        105
+      ]
+    },
+    "Ohlange": {
+      "area_km2": 5.251,
+      "wards": [
+        55
+      ]
+    },
+    "Outer West Durban": {
+      "area_km2": 96.024,
+      "wards": [
+        103
+      ]
+    },
+    "Overport": {
+      "area_km2": 11.089,
+      "wards": [
+        27
+      ]
+    },
+    "Padfield Park": {
+      "area_km2": 8.01,
+      "wards": [
+        21
+      ]
+    },
+    "Palestine": {
+      "area_km2": 4.854,
+      "wards": [
+        53
+      ]
+    },
+    "Palm Ridge": {
+      "area_km2": 5.772,
+      "wards": [
+        31
+      ]
+    },
+    "Palmiet": {
+      "area_km2": 13.43,
+      "wards": [
+        23
+      ]
+    },
+    "Phoenix": {
+      "area_km2": 71.58,
+      "wards": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        102,
+        110
+      ]
+    },
+    "Phoenix Industrial": {
+      "area_km2": 3.497,
+      "wards": [
+        54
+      ]
+    },
+    "Phola Mission": {
+      "area_km2": 27.168,
+      "wards": [
+        44,
+        108
+      ]
+    },
+    "Phumphele": {
+      "area_km2": 12.954,
+      "wards": [
+        17
+      ]
+    },
+    "Pinelands": {
+      "area_km2": 14.327,
+      "wards": [
+        16
+      ]
+    },
+    "Pinetown": {
+      "area_km2": 121.591,
+      "wards": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        21,
+        63
+      ]
+    },
+    "Pineview": {
+      "area_km2": 10.415,
+      "wards": [
+        13
+      ]
+    },
+    "Point": {
+      "area_km2": 7.046,
+      "wards": [
+        26
+      ]
+    },
+    "Prestondale": {
+      "area_km2": 35.461,
+      "wards": [
+        35
+      ]
+    },
+    "Prospect Hall": {
+      "area_km2": 13.27,
+      "wards": [
+        36
+      ]
+    },
+    "Prospecton": {
+      "area_km2": 22.788,
+      "wards": [
+        90
+      ]
+    },
+    "Puntans Hill": {
+      "area_km2": 8.782,
+      "wards": [
+        25
+      ]
+    },
+    "Queensburgh": {
+      "area_km2": 57.007,
+      "wards": [
+        17,
+        63,
+        65,
+        71
+      ]
+    },
+    "Redcliffe": {
+      "area_km2": 166.951,
+      "wards": [
+        3,
+        59,
+        60
+      ]
+    },
+    "Redcliffe Informal": {
+      "area_km2": 24.994,
+      "wards": [
+        60
+      ]
+    },
+    "Redfern": {
+      "area_km2": 3.497,
+      "wards": [
+        54
+      ]
+    },
+    "Reservoir Hills": {
+      "area_km2": 13.43,
+      "wards": [
+        23
+      ]
+    },
+    "Reunion": {
+      "area_km2": 3.215,
+      "wards": [
+        76
+      ]
+    },
+    "Ridgeview": {
+      "area_km2": 16.931,
+      "wards": [
+        24
+      ]
+    },
+    "Risecliff": {
+      "area_km2": 26.406,
+      "wards": [
+        72,
+        77
+      ]
+    },
+    "Riverdene": {
+      "area_km2": 12.52,
+      "wards": [
+        37
+      ]
+    },
+    "Riverside": {
+      "area_km2": 13.27,
+      "wards": [
+        36
+      ]
+    },
+    "Rockford": {
+      "area_km2": 8.471,
+      "wards": [
+        48
+      ]
+    },
+    "Roodekrans": {
+      "area_km2": 24.994,
+      "wards": [
+        60
+      ]
+    },
+    "Rossburgh": {
+      "area_km2": 16.16,
+      "wards": [
+        64
+      ]
+    },
+    "Rydalvale": {
+      "area_km2": 7.345,
+      "wards": [
+        49
+      ]
+    },
+    "Sankontshe": {
+      "area_km2": 44.031,
+      "wards": [
+        5
+      ]
+    },
+    "Sapref": {
+      "area_km2": 22.788,
+      "wards": [
+        90
+      ]
+    },
+    "Sarnia": {
+      "area_km2": 25.772,
+      "wards": [
+        18
+      ]
+    },
+    "Savannah Park": {
+      "area_km2": 12.954,
+      "wards": [
+        17
+      ]
+    },
+    "Sea Cow Lake": {
+      "area_km2": 13.734,
+      "wards": [
+        34
+      ]
+    },
+    "Senzokuhle": {
+      "area_km2": 81.066,
+      "wards": [
+        3
+      ]
+    },
+    "Shallcross Ext 2 SP1": {
+      "area_km2": 5.489,
+      "wards": [
+        71
+      ]
+    },
+    "Shastri Park": {
+      "area_km2": 5.612,
+      "wards": [
+        51
+      ]
+    },
+    "Shembes Village": {
+      "area_km2": 5.251,
+      "wards": [
+        55
+      ]
+    },
+    "Sherwood": {
+      "area_km2": 13.47,
+      "wards": [
+        30
+      ]
+    },
+    "Shongweni": {
+      "area_km2": 64.774,
+      "wards": [
+        7
+      ]
+    },
+    "Silverglen": {
+      "area_km2": 7.201,
+      "wards": [
+        70
+      ]
+    },
+    "Sithundu Hill": {
+      "area_km2": 10.415,
+      "wards": [
+        13
+      ]
+    },
+    "Siweni": {
+      "area_km2": 89.045,
+      "wards": [
+        1
+      ]
+    },
+    "Siyanda": {
+      "area_km2": 16.903,
+      "wards": [
+        11,
+        40,
+        41
+      ]
+    },
+    "Siyanda A": {
+      "area_km2": 3.169,
+      "wards": [
+        40
+      ]
+    },
+    "Siyanda B": {
+      "area_km2": 3.077,
+      "wards": [
+        41
+      ]
+    },
+    "South Beach": {
+      "area_km2": 7.046,
+      "wards": [
+        26
+      ]
+    },
+    "Southridge": {
+      "area_km2": 12.301,
+      "wards": [
+        106
+      ]
+    },
+    "Soweto": {
+      "area_km2": 20.811,
+      "wards": [
+        42,
+        44
+      ]
+    },
+    "Sparks": {
+      "area_km2": 5.772,
+      "wards": [
+        31
+      ]
+    },
+    "Springfield": {
+      "area_km2": 8.782,
+      "wards": [
+        25
+      ]
+    },
+    "St Winifreds": {
+      "area_km2": 17.396,
+      "wards": [
+        97
+      ]
+    },
+    "St. Wendolins": {
+      "area_km2": 12.954,
+      "wards": [
+        17
+      ]
+    },
+    "Stamford Hill": {
+      "area_km2": 7.046,
+      "wards": [
+        26
+      ]
+    },
+    "Stanmore": {
+      "area_km2": 4.538,
+      "wards": [
+        50
+      ]
+    },
+    "Starwood": {
+      "area_km2": 7.345,
+      "wards": [
+        49
+      ]
+    },
+    "Steelcastle": {
+      "area_km2": 12.52,
+      "wards": [
+        37
+      ]
+    },
+    "Stonebridge": {
+      "area_km2": 8.471,
+      "wards": [
+        48
+      ]
+    },
+    "Stratford": {
+      "area_km2": 8.01,
+      "wards": [
+        21
+      ]
+    },
+    "Surprise Farm": {
+      "area_km2": 22.428,
+      "wards": [
+        15
+      ]
+    },
+    "Sydenham": {
+      "area_km2": 5.772,
+      "wards": [
+        31
+      ]
+    },
+    "Tanzania": {
+      "area_km2": 4.112,
+      "wards": [
+        57
+      ]
+    },
+    "Thandaza": {
+      "area_km2": 44.031,
+      "wards": [
+        5
+      ]
+    },
+    "The Bay": {
+      "area_km2": 7.097,
+      "wards": [
+        33
+      ]
+    },
+    "The Wolds": {
+      "area_km2": 8.01,
+      "wards": [
+        21
+      ]
+    },
+    "Thornwood": {
+      "area_km2": 7.682,
+      "wards": [
+        14
+      ]
+    },
+    "Tongaat": {
+      "area_km2": 165.733,
+      "wards": [
+        58,
+        61,
+        62
+      ]
+    },
+    "Trenance Manor": {
+      "area_km2": 5.612,
+      "wards": [
+        51
+      ]
+    },
+    "Trenance Park": {
+      "area_km2": 60.891,
+      "wards": [
+        59
+      ]
+    },
+    "Tshelimnyama": {
+      "area_km2": 22.428,
+      "wards": [
+        15
+      ]
+    },
+    "Umbilo": {
+      "area_km2": 7.097,
+      "wards": [
+        33
+      ]
+    },
+    "Umbumbulu": {
+      "area_km2": 80.553,
+      "wards": [
+        99
+      ]
+    },
+    "Umdloti": {
+      "area_km2": 106.39,
+      "wards": [
+        58
+      ]
+    },
+    "Umgababa": {
+      "area_km2": 51.825,
+      "wards": [
+        98
+      ]
+    },
+    "Umgababa South": {
+      "area_km2": 51.825,
+      "wards": [
+        98
+      ]
+    },
+    "Umhlanga": {
+      "area_km2": 50.593,
+      "wards": [
+        35,
+        110
+      ]
+    },
+    "Umkomaas": {
+      "area_km2": 80.553,
+      "wards": [
+        99
+      ]
+    },
+    "Umlazi": {
+      "area_km2": 54.464,
+      "wards": [
+        76,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ]
+    },
+    "Umlazi A": {
+      "area_km2": 7.015,
+      "wards": [
+        80,
+        88
+      ]
+    },
+    "Umlazi AA": {
+      "area_km2": 11.1,
+      "wards": [
+        84
+      ]
+    },
+    "Umlazi B": {
+      "area_km2": 9.343,
+      "wards": [
+        80,
+        81,
+        88
+      ]
+    },
+    "Umlazi BB": {
+      "area_km2": 11.1,
+      "wards": [
+        84
+      ]
+    },
+    "Umlazi C": {
+      "area_km2": 2.328,
+      "wards": [
+        81
+      ]
+    },
+    "Umlazi CC": {
+      "area_km2": 11.1,
+      "wards": [
+        84
+      ]
+    },
+    "Umlazi D": {
+      "area_km2": 6.475,
+      "wards": [
+        87,
+        88
+      ]
+    },
+    "Umlazi DD": {
+      "area_km2": 11.1,
+      "wards": [
+        84
+      ]
+    },
+    "Umlazi E": {
+      "area_km2": 3.343,
+      "wards": [
+        80
+      ]
+    },
+    "Umlazi F": {
+      "area_km2": 6.427,
+      "wards": [
+        79,
+        81
+      ]
+    },
+    "Umlazi G": {
+      "area_km2": 4.1,
+      "wards": [
+        79
+      ]
+    },
+    "Umlazi H": {
+      "area_km2": 4.1,
+      "wards": [
+        79
+      ]
+    },
+    "Umlazi J": {
+      "area_km2": 3.647,
+      "wards": [
+        78
+      ]
+    },
+    "Umlazi K": {
+      "area_km2": 3.647,
+      "wards": [
+        78
+      ]
+    },
+    "Umlazi L": {
+      "area_km2": 3.214,
+      "wards": [
+        83
+      ]
+    },
+    "Umlazi M": {
+      "area_km2": 3.214,
+      "wards": [
+        83
+      ]
+    },
+    "Umlazi N": {
+      "area_km2": 8.164,
+      "wards": [
+        82,
+        85
+      ]
+    },
+    "Umlazi P": {
+      "area_km2": 4.298,
+      "wards": [
+        85
+      ]
+    },
+    "Umlazi Q": {
+      "area_km2": 2.804,
+      "wards": [
+        87
+      ]
+    },
+    "Umlazi R": {
+      "area_km2": 8.164,
+      "wards": [
+        82,
+        85
+      ]
+    },
+    "Umlazi S": {
+      "area_km2": 3.672,
+      "wards": [
+        88
+      ]
+    },
+    "Umlazi T": {
+      "area_km2": 4.469,
+      "wards": [
+        89
+      ]
+    },
+    "Umlazi U": {
+      "area_km2": 4.409,
+      "wards": [
+        86
+      ]
+    },
+    "Umlazi V": {
+      "area_km2": 3.215,
+      "wards": [
+        76
+      ]
+    },
+    "Umlazi W": {
+      "area_km2": 3.866,
+      "wards": [
+        82
+      ]
+    },
+    "Umlazi Y": {
+      "area_km2": 4.409,
+      "wards": [
+        86
+      ]
+    },
+    "Umlazi Z": {
+      "area_km2": 8.707,
+      "wards": [
+        85,
+        86
+      ]
+    },
+    "Umshinini": {
+      "area_km2": 14.327,
+      "wards": [
+        16
+      ]
+    },
+    "University of Natal": {
+      "area_km2": 6.646,
+      "wards": [
+        101
+      ]
+    },
+    "Valdin Heights": {
+      "area_km2": 12.301,
+      "wards": [
+        106
+      ]
+    },
+    "Van Riebeeckpark": {
+      "area_km2": 18.113,
+      "wards": [
+        66
+      ]
+    },
+    "Verulam": {
+      "area_km2": 226.883,
+      "wards": [
+        58,
+        59,
+        60,
+        102,
+        106
+      ]
+    },
+    "Warner Beach": {
+      "area_km2": 17.396,
+      "wards": [
+        97
+      ]
+    },
+    "Waterfall": {
+      "area_km2": 56.926,
+      "wards": [
+        9
+      ]
+    },
+    "Welbedacht": {
+      "area_km2": 16.668,
+      "wards": [
+        73,
+        77
+      ]
+    },
+    "Welbedacht Mine": {
+      "area_km2": 7.657,
+      "wards": [
+        69
+      ]
+    },
+    "Wentworth": {
+      "area_km2": 18.113,
+      "wards": [
+        66
+      ]
+    },
+    "Westbrook": {
+      "area_km2": 106.39,
+      "wards": [
+        58
+      ]
+    },
+    "Westcliff": {
+      "area_km2": 16.124,
+      "wards": [
+        70,
+        73
+      ]
+    },
+    "Westham": {
+      "area_km2": 4.679,
+      "wards": [
+        52
+      ]
+    },
+    "Westmead": {
+      "area_km2": 22.428,
+      "wards": [
+        15
+      ]
+    },
+    "Westmead Ext": {
+      "area_km2": 22.428,
+      "wards": [
+        15
+      ]
+    },
+    "Westridge": {
+      "area_km2": 6.646,
+      "wards": [
+        101
+      ]
+    },
+    "Westville": {
+      "area_km2": 68.006,
+      "wards": [
+        18,
+        24,
+        30,
+        92
+      ]
+    },
+    "Westville Prisoner": {
+      "area_km2": 16.931,
+      "wards": [
+        24
+      ]
+    },
+    "Whetstone": {
+      "area_km2": 4.679,
+      "wards": [
+        52
+      ]
+    },
+    "Wiggins": {
+      "area_km2": 5.217,
+      "wards": [
+        29
+      ]
+    },
+    "Windermere": {
+      "area_km2": 11.089,
+      "wards": [
+        27
+      ]
+    },
+    "Woodhaven": {
+      "area_km2": 16.16,
+      "wards": [
+        64
+      ]
+    },
+    "Woodhurst": {
+      "area_km2": 7.201,
+      "wards": [
+        70
+      ]
+    },
+    "Woodside": {
+      "area_km2": 25.772,
+      "wards": [
+        18
+      ]
+    },
+    "Woodview": {
+      "area_km2": 4.538,
+      "wards": [
+        50
+      ]
+    },
+    "Wubwini": {
+      "area_km2": 231.61,
+      "wards": [
+        105
+      ]
+    },
+    "Ximba": {
+      "area_km2": 89.045,
+      "wards": [
+        1
+      ]
+    },
+    "Zamani": {
+      "area_km2": 15.635,
+      "wards": [
+        6
+      ]
+    },
+    "Zambia": {
+      "area_km2": 4.112,
+      "wards": [
+        57
+      ]
+    },
+    "Zimbabwe": {
+      "area_km2": 4.112,
+      "wards": [
+        57
+      ]
+    },
+    "Zwelibomvu": {
+      "area_km2": 198.618,
+      "wards": [
+        100
+      ]
+    },
+    "uMkumbaan": {
+      "area_km2": 5.217,
+      "wards": [
+        29
+      ]
+    }
+  },
+  "retrieved_at": "2026-12-02",
+  "source": "https://inkmark.co.za/municipality/ETH"
+}

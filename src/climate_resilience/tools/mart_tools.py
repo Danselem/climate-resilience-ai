@@ -17,7 +17,7 @@ import re
 
 from sqlalchemy import Engine, Select, extract, select
 
-from ..envelope import EvidenceEnvelope
+from ..envelope import EvidenceEnvelope, Scope
 from ..indicators import REGISTRY
 from ..store.models import boundary, boundary_crosswalk, indicator_value
 from .models import Available, ScopeRef, ToolOutput
@@ -158,6 +158,17 @@ def get_indicator(
             available=_available(engine),
         )
 
+    place = _place_for_scope(scope_id)
+    if place is not None:
+        return _place_output(
+            engine,
+            place=place,
+            indicator_id=indicator_id,
+            mechanism=mechanism,
+            return_period_years=return_period_years,
+            period_year=period_year,
+        )
+
     rows = _rows(
         engine,
         _filtered(
@@ -278,6 +289,101 @@ def _rank(rows: list[dict[str, object]], order: str) -> list[dict[str, object]]:
     )
 
 
+def _place_for_scope(scope_id: str | None) -> object | None:
+    from . import places as places_module
+
+    if not scope_id:
+        return None
+    name = scope_id.split(":", 1)[1] if scope_id.lower().startswith("place:") else scope_id
+    return places_module.match(name)
+
+
+def _place_output(
+    engine: Engine,
+    *,
+    place: object,
+    indicator_id: str,
+    mechanism: str | None,
+    return_period_years: int | None,
+    period_year: int | None,
+) -> ToolOutput:
+    """Aggregate a place's wards with the rule the indicator requires."""
+    from . import places as places_module
+
+    if not places_module.can_aggregate(indicator_id):
+        return ToolOutput.insufficient(
+            f"{indicator_id} is not published per place: it exists only at "
+            "municipality or grid-cell level",
+            missing=[f"a place-level {indicator_id}"],
+        )
+
+    ward_ids = [f"ethekwini-{number:03d}" for number in place.wards]
+    areas = {
+        str(row["boundary_id"]).lower(): float(row["area_km2"])
+        for row in _rows(engine, select(boundary))
+        if row["level"] == "ward"
+    }
+    rows = [
+        row
+        for row in _rows(
+            engine,
+            _filtered(
+                indicator_id,
+                scope_level="ward",
+                mechanism=mechanism,
+                return_period_years=return_period_years,
+                period_year=period_year,
+            ),
+        )
+        if str(row["scope_id"]) in ward_ids
+    ]
+    if not rows:
+        return ToolOutput.insufficient(
+            f"no published {indicator_id} for the wards of {place.name}",
+            missing=["a published ward value for this place"],
+            available=_available(engine, indicator_id),
+        )
+
+    grouped: dict[tuple, list[dict]] = {}
+    for row in rows:
+        key = (row["mechanism"], row["return_period_years"], row["period_start"])
+        grouped.setdefault(key, []).append(row)
+
+    envelopes = []
+    row_keys = []
+    for _key, group in sorted(grouped.items(), key=lambda item: str(item[0])):
+        value, rule = places_module.aggregate(
+            indicator_id, group, place=place, areas=areas
+        )
+        template = EvidenceEnvelope.model_validate_json(str(group[0]["envelope_json"]))
+        envelope = template.model_copy(
+            update={
+                "value": value,
+                "scope": Scope(
+                    level="place",
+                    id=f"place:{place.name.lower().replace(' ', '-')}",
+                    # The ward count travels with the name so an answer that
+                    # restates the scope cannot present an aggregate as one ward.
+                    name=f"{place.name} ({len(place.wards)} wards)",
+                ),
+                "method_id": f"{template.method_id}_place_aggregate",
+                "quality": template.quality.model_copy(
+                    update={
+                        "warnings": [
+                            *template.quality.warnings,
+                            f"{rule}; {place.name} covers {len(place.wards)} wards",
+                            "place membership is authored, not computed from geometry",
+                        ]
+                    }
+                ),
+            }
+        )
+        envelopes.append(envelope)
+        row_keys.append(place.name)
+
+    return ToolOutput.evidence(list(zip(row_keys, envelopes, strict=True)))
+
+
 def explain(engine: Engine, *, row_key: str) -> ToolOutput:
     """The full provenance of one published number."""
     rows = _rows(
@@ -341,6 +447,19 @@ def resolve_scope(engine: Engine, *, query: str) -> ToolOutput:
     if not matches:
         matches = [row for row in boundaries if lowered in str(row["name"]).lower()]
     if not matches:
+        place = _place_match(lowered)
+        if place is not None:
+            return ToolOutput(
+                status="ok",
+                scopes=[
+                    ScopeRef(
+                        level="place",
+                        id=f"place:{place.name.lower().replace(' ', '-')}",
+                        name=place.name,
+                        area_km2=place.area_km2,
+                    )
+                ],
+            )
         return ToolOutput.insufficient(
             f"no published scope matches {query!r}",
             missing=["a ward number, ward id or municipality name"],
@@ -363,6 +482,12 @@ def resolve_scope(engine: Engine, *, query: str) -> ToolOutput:
         for row in matches
     ]
     return ToolOutput(status="ok", scopes=scopes)
+
+
+def _place_match(query: str) -> object | None:
+    from . import places as places_module
+
+    return places_module.match(query)
 
 
 def coverage(
