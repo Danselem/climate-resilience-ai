@@ -136,13 +136,60 @@ def fail(engine: Engine, job_id: str, error: str) -> None:
 
 
 def render_pdf(html: str, target: Path) -> Path:
-    """Render HTML to PDF, or fail with a message that names the missing library."""
+    """Render HTML to PDF, or fail with a message that names the missing library.
+
+    On macOS the WeasyPrint import fails unless dyld was told where Homebrew's
+    Pango lives. dyld reads that variable at process start, so setting it here
+    would be too late — instead the render is retried in a child process that
+    starts with it. That makes `report` work whether or not the caller
+    remembered the prefix.
+    """
+    # Check before importing: WeasyPrint writes a long warning to stderr when
+    # its libraries are missing, and nobody needs to see it when the render is
+    # about to succeed in a child process.
+    retried = _render_elsewhere(html, target)
+    if retried is not None:
+        return retried
+
     try:
         from weasyprint import HTML
     except OSError as exc:  # Pango/GObject not found
         raise RendererUnavailable(_renderer_hint(exc)) from exc
     target.parent.mkdir(parents=True, exist_ok=True)
     HTML(string=html).write_pdf(str(target))
+    return target
+
+
+def _render_elsewhere(html: str, target: Path) -> Path | None:
+    """Retry in a child process with Homebrew's libraries on the dyld path."""
+    import subprocess
+    import sys
+
+    if sys.platform != "darwin":
+        return None
+    libdir = Path("/opt/homebrew/lib")
+    if not libdir.is_dir():
+        return None
+    if str(libdir) in os.environ.get("DYLD_FALLBACK_LIBRARY_PATH", ""):
+        return None  # the parent already has it; import normally
+    target.parent.mkdir(parents=True, exist_ok=True)
+    script = (
+        "import sys\n"
+        "from weasyprint import HTML\n"
+        "HTML(string=sys.stdin.read()).write_pdf(sys.argv[1])\n"
+    )
+    environment = dict(os.environ)
+    environment["DYLD_FALLBACK_LIBRARY_PATH"] = str(libdir)
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(target)],
+        input=html,
+        text=True,
+        capture_output=True,
+        env=environment,
+        check=False,
+    )
+    if result.returncode != 0 or not target.exists():
+        return None
     return target
 
 

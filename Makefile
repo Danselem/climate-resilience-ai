@@ -56,7 +56,8 @@ api:
 	uv run climate-resilience serve --port 8000
 
 report:
-	uv run climate-resilience report --scope "ethekwini"
+	DYLD_FALLBACK_LIBRARY_PATH=$${DYLD_FALLBACK_LIBRARY_PATH:-/opt/homebrew/lib} \
+	  uv run climate-resilience report --scope "ethekwini"
 
 worker:
 	uv run climate-resilience worker

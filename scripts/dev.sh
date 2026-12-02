@@ -16,6 +16,13 @@ DOCS_DSN="${CRP_DOCUMENTS_DSN:-postgresql://crp:crp@localhost:${DB_PORT}/crp}"
 
 cd "$(dirname "$0")/.."
 
+# WeasyPrint loads Pango through dyld, which reads this at process start.
+# Setting it in a running process has no effect, so it has to be exported before
+# the API starts — otherwise report generation fails in the interface.
+if [ "$(uname -s)" = "Darwin" ] && [ -d /opt/homebrew/lib ]; then
+  export DYLD_FALLBACK_LIBRARY_PATH="${DYLD_FALLBACK_LIBRARY_PATH:-/opt/homebrew/lib}"
+fi
+
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 fail() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
