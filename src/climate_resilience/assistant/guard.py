@@ -122,16 +122,17 @@ UNSUPPORTED = (
         ["a projection dataset with matched forcing"],
     ),
     (
+        ("wildfire", "fire detection", "firms", "fire per km"),
+        "No fire detections are published. The FIRMS acquisition and the "
+        "point-in-ward density method are written and tested, but the archive "
+        "download is blocked on API access, so no rows exist to answer from.",
+        ["a completed FIRMS download"],
+    ),
+    (
         ("erosion", "shoreline change", "coastal retreat"),
         "No coastal erosion indicator is published. The flood layer is modelled "
         "inundation extent, not shoreline change.",
         ["a shoreline-change dataset"],
-    ),
-    (
-        ("wildfire", "fire detection", "firms", "fire per km"),
-        "No fire dataset is ingested. FIRMS is catalogued as planned and never "
-        "acquired.",
-        ["fire detection data"],
     ),
 )
 

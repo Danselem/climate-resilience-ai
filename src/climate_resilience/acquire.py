@@ -37,6 +37,7 @@ from .manifest import git_commit, package_versions, sha256_file, sha256_obj
 from .pipeline import (
     build_annual_indicator,
     build_boundary_layer,
+    build_fire_indicator,
     build_mart,
     build_trend_indicator,
     fetch_climate,
@@ -57,6 +58,7 @@ STAGE_BY_DATASET: dict[str, str] = {
     "worldpop": "worldpop",
     "aqueduct_floods": "flood",
     "census_2022_ward_population": "census",
+    "firms_viirs": "fire",
 }
 
 # Execution order, not catalogue order: geometry before the grid it weights,
@@ -69,6 +71,7 @@ STAGE_ORDER: tuple[str, ...] = (
     "worldpop",
     "flood",
     "census",
+    "fire",
 )
 
 
@@ -101,6 +104,7 @@ def build_all(settings: Settings) -> PipelineSummary:
         value_column="precip_mm",
         compute=annual_dry_spell_lengths,
     )
+    fire_rows = build_fire_indicator(settings)
     trends = [
         build_trend_indicator(
             settings,
@@ -124,6 +128,7 @@ def build_all(settings: Settings) -> PipelineSummary:
         + flood.rows
         + precip.rows
         + dry.rows
+        + fire_rows.rows
         + sum(trend.rows for trend in trends),
         content_hash=sha256_obj(
             {
@@ -132,6 +137,7 @@ def build_all(settings: Settings) -> PipelineSummary:
                 "flood": flood.content_hash,
                 "precipitation": precip.content_hash,
                 "dry_spells": dry.content_hash,
+                "fire": fire_rows.content_hash,
                 "trends": [trend.content_hash for trend in trends],
             }
         ),
@@ -248,6 +254,30 @@ def _run_flood(settings: Settings) -> str:
     )
 
 
+def _run_fire(settings: Settings) -> str:
+    import os
+
+    from .ingestion.fire import fetch_detections
+
+    api_key = os.environ.get("FIRMS_API_KEY")
+    if not api_key:
+        return "skipped: FIRMS_API_KEY is not set"
+    municipality = load_or_fetch_municipality(settings)
+    west, south, east, north = municipality.geometry.bounds
+    extract = fetch_detections(
+        settings,
+        bbox=(west - 0.05, south - 0.05, east + 0.05, north + 0.05),
+        start="2012-01-01",
+        end="2025-12-31",
+        version="viirs-snpp-2012-01-01_2025-12-31",
+        api_key=api_key,
+    )
+    return (
+        f"{len(extract.frame):,} detections, "
+        f"{extract.frame['acq_date'].min()}..{extract.frame['acq_date'].max()}"
+    )
+
+
 def _run_census(settings: Settings) -> str:
     extract = fetch_census_ward_population(settings)
     summary = extract.summary
@@ -266,6 +296,7 @@ STAGE_RUNNERS: dict[str, Callable[[Settings], str]] = {
     "worldpop": _run_worldpop,
     "flood": _run_flood,
     "census": _run_census,
+    "fire": _run_fire,
 }
 
 

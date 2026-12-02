@@ -304,6 +304,22 @@ output's `quality.warnings`.
   derived from retrieved text, and the boundary is enforced by having two
   stores rather than one.
 
+## Fire
+
+- **Fire is not published.** The FIRMS client, the point-in-ward assignment and
+  the density indicator are written and tested, but the archive download stopped
+  at 2019 and the API key was rejected after about 570 windows. 569 cached
+  payloads sit in `data/raw/firms_viirs/`; no rows are in the mart, and the
+  assistant still refuses fire questions.
+- **The block is unexplained.** Either the key was rotated or NASA throttled it;
+  the client now retries 429/5xx with backoff, uses two workers instead of six,
+  and never prints the key in an error. A retry after a pause is the next step,
+  and rotating the key is the fallback.
+- **The method has limits worth stating before it is used.** A detection is not
+  a fire: one fire appears in several overpasses, small fires are missed, cloud
+  and smoke suppress detection, and the VIIRS record starts in 2012 — not 1980
+  like the climate series. A zero means no detection, not no fire.
+
 ## Flood
 
 - **Pluvial (surface-water) flooding is not modelled.** This is the mechanism

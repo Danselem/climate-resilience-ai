@@ -696,6 +696,94 @@ def build_trend_indicator(
     )
 
 
+FIRE_SOURCE = "firms_viirs"
+
+
+def build_fire_indicator(settings: Settings) -> BuildSummary:
+    """Detections per km2 per ward and per year, from the FIRMS parquet."""
+    from .mart.fire import build_fire_rows, ward_rows
+
+    spec = get_indicator("fire_detections_per_km2")
+    municipality = load_or_fetch_municipality(settings)
+    candidates = sorted(
+        (settings.processed_dir / FIRE_SOURCE).glob("viirs-*/detections.parquet")
+    )
+    if not candidates:
+        raise FileNotFoundError(
+            "no FIRMS parquet; set FIRMS_API_KEY and run `climate-resilience fire`"
+        )
+    path = candidates[-1]
+    frame = pd.read_parquet(path)
+
+    engine = repository.make_engine(settings.database_url)
+    repository.ensure_schema(engine)
+
+    recorder = RunRecorder(
+        "build_fire",
+        manifest_dir=settings.manifest_dir,
+        parameters={
+            "indicator_id": spec.indicator_id,
+            "source": path.parent.name,
+            "municipality": settings.municipality,
+        },
+    )
+    recorder.add_input(path)
+    run = RunRef(
+        git_commit=recorder.commit,
+        run_id=recorder.run_id,
+        created_at=now_utc(),
+        inputs_hash=recorder.inputs_hash,
+    )
+    dataset = DatasetRef(
+        id=FIRE_SOURCE,
+        version=path.parent.name,
+        checksum=sha256_file(path),
+        source_url="https://firms.modaps.eosdis.nasa.gov/api/",
+        licence="NASA FIRMS open data (NASA EOSDIS); attribution requested",
+    )
+    rows = build_fire_rows(
+        frame,
+        boundary_rows=ward_rows(engine),
+        spec=spec,
+        dataset=dataset,
+        run=run,
+    )
+    if not rows:
+        raise RuntimeError("no fire rows: no detection fell inside a ward")
+
+    digest = content_hash(rows)
+    snapshot_dir = settings.processed_dir / "mart"
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+    snapshot_path = snapshot_dir / f"{spec.indicator_id}-v{spec.method_version}.json"
+    snapshot_path.write_text(
+        json.dumps(
+            {
+                "content_hash": digest,
+                "run_id": run.run_id,
+                "indicator_id": spec.indicator_id,
+                "rows": _jsonable(rows),
+            },
+            indent=2,
+            sort_keys=True,
+            default=str,
+        ),
+        encoding="utf-8",
+    )
+    recorder.add_output(snapshot_path)
+    repository.replace_build(
+        engine, rows, indicator_id=spec.indicator_id, method_version=spec.method_version
+    )
+    manifest = recorder.finish()
+    return BuildSummary(
+        run_id=run.run_id,
+        rows=len(rows),
+        content_hash=digest,
+        snapshot_path=snapshot_path,
+        manifest=manifest,
+        municipality=municipality,
+    )
+
+
 def _precip_dataset_ref(path: Path) -> DatasetRef:
     version = path.parent.name
     checksum = sha256_file(path)

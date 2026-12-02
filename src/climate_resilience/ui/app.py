@@ -31,6 +31,7 @@ POPULATION = "population_count_worldpop"
 FLOOD_AREA = "flood_exposed_area_pct"
 FLOOD_POPULATION = "flood_exposed_population"
 RAINFALL = "annual_precipitation_mm"
+FIRE = "fire_detections_per_km2"
 TRENDS = (
     ("hot_days_trend_per_decade", "Hot days"),
     ("precipitation_trend_per_decade", "Rainfall"),
@@ -223,6 +224,7 @@ def _overview(
         heat = api.indicator(HEAT, scope_id=scope_id)
         rainfall = api.indicator(RAINFALL, scope_id=scope_id)
         trends = [api.indicator(indicator_id, scope_id=scope_id) for indicator_id, _ in TRENDS]
+        fire = api.indicator(FIRE, scope_id=scope_id)
         if heat.get("envelopes"):
             points = [
                 (envelope["period"]["start"][:4], envelope["value"])
@@ -242,6 +244,14 @@ def _overview(
                     f"<div class='ev' style='color:{MUTED}; margin-top:.4rem'>"
                     f"Rainfall {latest['period']['start'][:4]}: "
                     f"{latest['value']:,.0f} {latest['unit']}</div>",
+                    unsafe_allow_html=True,
+                )
+            if fire.get("envelopes"):
+                latest_fire = max(fire["envelopes"], key=lambda env: env["period"]["start"])
+                st.markdown(
+                    f"<div class='ev' style='color:{MUTED}; margin-top:.2rem'>"
+                    f"Fire detections {latest_fire['period']['start'][:4]}: "
+                    f"{latest_fire['value']:g} per km²</div>",
                     unsafe_allow_html=True,
                 )
         else:

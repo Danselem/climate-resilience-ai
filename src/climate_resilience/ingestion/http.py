@@ -82,3 +82,45 @@ def get_json(url: str, *, timeout: float = DEFAULT_TIMEOUT, retries: int = 3) ->
             if attempt < retries:
                 time.sleep(3.0 * attempt)
     raise RuntimeError(f"request failed after {retries} attempts: {url}") from last_error
+
+
+class SecretInUrlError(RuntimeError):
+    """Raised when a provider rejects a key, without echoing the key."""
+
+
+def get_text(
+    url: str,
+    *,
+    timeout: float = DEFAULT_TIMEOUT,
+    retries: int = 3,
+    secret: str | None = None,
+) -> str:
+    """Plain-text fetch with retries, backoff and no secrets in error messages.
+
+    ``secret`` is redacted from anything raised: a provider that puts the key in
+    the path also puts it in the exception text, and an error message is the
+    easiest place for a credential to leak.
+    """
+    import time
+
+    last: Exception | None = None
+    for attempt in range(retries):
+        try:
+            response = httpx.get(url, timeout=timeout, follow_redirects=True)
+            if response.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {response.status_code}")
+            if response.status_code == 400 and "Invalid MAP_KEY" in response.text:
+                raise SecretInUrlError(
+                    "the provider rejected the API key; check it or generate a new one"
+                )
+            response.raise_for_status()
+            return response.text
+        except SecretInUrlError:
+            raise
+        except Exception as error:  # noqa: BLE001 - retried, then raised
+            last = error
+            time.sleep(3.0 * (attempt + 1))
+    message = f"GET failed after {retries} attempts: {last}"
+    if secret:
+        message = message.replace(secret, "***")
+    raise RuntimeError(message)

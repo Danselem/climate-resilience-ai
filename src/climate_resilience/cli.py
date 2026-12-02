@@ -25,6 +25,7 @@ from .ingestion.worldpop import fetch_worldpop
 from .pipeline import (
     build_annual_indicator,
     build_boundary_layer,
+    build_fire_indicator,
     build_mart,
     build_trend_indicator,
     fetch_climate,
@@ -93,6 +94,16 @@ def climate() -> None:
     typer.echo(f"processed     : {extract.processed_path}")
 
 
+@app.command("fire-density")
+def fire_density() -> None:
+    """Build fire detections per km2 for every ward-year and the municipality."""
+    settings = get_settings()
+    summary = build_fire_indicator(settings)
+    typer.echo(f"rows          : {summary.rows}")
+    typer.echo(f"content_hash  : {summary.content_hash}")
+    typer.echo(f"snapshot      : {summary.snapshot_path}")
+
+
 @app.command()
 def precip() -> None:
     """Fetch daily precipitation for every ERA5 cell intersecting the municipality."""
@@ -106,6 +117,41 @@ def precip() -> None:
     typer.echo(f"date range    : {frame['date'].min()} .. {frame['date'].max()}")
     typer.echo(f"missing precip: {int(frame['precip_mm'].isna().sum()):,}")
     typer.echo(f"dataset       : {extract.dataset.id} {extract.dataset.version}")
+    typer.echo(f"checksum      : {extract.dataset.checksum}")
+    typer.echo(f"processed     : {extract.processed_path}")
+
+
+@app.command()
+def fire(
+    start: str = typer.Option("2012-01-01", help="First day of the window"),
+    end: str = typer.Option("2025-12-31", help="Last day of the window"),
+) -> None:
+    """Fetch NASA FIRMS active-fire detections for the municipal bounding box."""
+    import os
+
+    from .ingestion.fire import fetch_detections, write_summary
+
+    api_key = os.environ.get("FIRMS_API_KEY")
+    if not api_key:
+        typer.echo("FIRMS_API_KEY is not set; add it to .env", err=True)
+        raise typer.Exit(code=2)
+    settings = get_settings()
+    municipality = load_or_fetch_municipality(settings)
+    west, south, east, north = municipality.geometry.bounds
+    extract = fetch_detections(
+        settings,
+        bbox=(west - 0.05, south - 0.05, east + 0.05, north + 0.05),
+        start=start,
+        end=end,
+        version=f"viirs-snpp-{start}_{end}",
+        api_key=api_key,
+    )
+    write_summary(extract, settings.processed_dir / "firms_viirs" / "summary.json")
+    typer.echo(f"detections    : {len(extract.frame):,}")
+    first = extract.frame["acq_date"].min()
+    last = extract.frame["acq_date"].max()
+    typer.echo(f"window        : {first} .. {last}")
+    typer.echo(f"low confidence: {extract.dropped_low_confidence:,} dropped")
     typer.echo(f"checksum      : {extract.dataset.checksum}")
     typer.echo(f"processed     : {extract.processed_path}")
 

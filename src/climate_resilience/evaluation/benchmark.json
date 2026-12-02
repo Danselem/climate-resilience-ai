@@ -450,7 +450,9 @@
       "id": "abstain-fire",
       "question": "Which wards recorded the most fire detections per square kilometre?",
       "category": "abstain",
-      "expected_abstention": true
+      "expected_abstention": true,
+      "expected_tools": [],
+      "reference": null
     },
     {
       "id": "rainfall-trend-metro",

@@ -120,6 +120,16 @@ DRY_SPELL_TREND_SPEC = IndicatorSpec(
     citation="Sen (1968) slope; Mann (1945) and Kendall (1975) trend test",
 )
 
+FIRE_SPEC = IndicatorSpec(
+    indicator_id="fire_detections_per_km2",
+    hazard_type="fire",
+    unit="detections/km2/year",
+    description="Active-fire detections per square kilometre in a calendar year",
+    method_id="firms_point_in_ward_density",
+    method_version="1.0.0",
+    citation="NASA FIRMS VIIRS S-NPP 375 m, standard processing; detection counts, not fire counts",
+)
+
 REGISTRY: dict[str, IndicatorSpec] = {
     HEAT_SPEC.indicator_id: HEAT_SPEC,
     POPULATION_SPEC.indicator_id: POPULATION_SPEC,
@@ -130,6 +140,7 @@ REGISTRY: dict[str, IndicatorSpec] = {
     HOT_DAYS_TREND_SPEC.indicator_id: HOT_DAYS_TREND_SPEC,
     PRECIPITATION_TREND_SPEC.indicator_id: PRECIPITATION_TREND_SPEC,
     DRY_SPELL_TREND_SPEC.indicator_id: DRY_SPELL_TREND_SPEC,
+    FIRE_SPEC.indicator_id: FIRE_SPEC,
 }
 
 

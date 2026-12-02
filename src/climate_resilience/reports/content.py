@@ -26,6 +26,7 @@ FLOOD_CAVEAT = (
 HEAT_INDICATOR = "hot_days_tmax_ge_35c"
 POPULATION_INDICATOR = "population_count_worldpop"
 RAINFALL_INDICATOR = "annual_precipitation_mm"
+FIRE_INDICATOR = "fire_detections_per_km2"
 TREND_INDICATORS = (
     ("hot_days_trend_per_decade", "Hot days"),
     ("precipitation_trend_per_decade", "Rainfall"),
@@ -120,6 +121,20 @@ def collect(engine: Engine, scope_query: str) -> ReportData:
                 "significant" if significant else "not significant",
             )
         )
+    fire = mart_tools.get_indicator(
+        engine, indicator_id=FIRE_INDICATOR, scope_id=scope.id
+    )
+    if fire.envelopes:
+        latest_fire = max(fire.envelopes, key=lambda env: env.period.start)
+        data.headline.append(
+            (
+                "Fire detections",
+                f"{latest_fire.value:g} per km²",
+                str(latest_fire.period.start.year),
+            )
+        )
+        data.rows.append((fire.row_keys[0], latest_fire))
+
     if not data.trends and not heat.envelopes:
         data.climate_unavailable = (
             "Climate series and trends are published for the municipality and "
