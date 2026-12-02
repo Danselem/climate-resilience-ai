@@ -43,7 +43,9 @@ aws secretsmanager put-secret-value \
 # 2. Push the image.
 aws ecr get-login-password --region af-south-1 \
   | docker login --username AWS --password-stdin "$(terraform output -raw ecr_repository)"
-docker build -t "$(terraform output -raw ecr_repository):0.1.0" .
+# ECS runs linux/amd64. On Apple silicon the default build is arm64, and the
+# task dies with an exec format error rather than anything useful.
+docker build --platform linux/amd64 -t "$(terraform output -raw ecr_repository):0.1.0" .
 docker push "$(terraform output -raw ecr_repository):0.1.0"
 ```
 

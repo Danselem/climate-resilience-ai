@@ -266,3 +266,49 @@ def test_the_local_transport_sends_nothing(engine) -> None:
     transport = TableQueue()
     transport.publish("job-1")
     assert transport.receive() is None
+
+
+class FakeS3Client:
+    def __init__(self) -> None:
+        self.uploads: list[tuple[str, str, str]] = []
+        self.presigned: list[str] = []
+
+    def upload_file(self, filename: str, bucket: str, key: str) -> None:
+        self.uploads.append((filename, bucket, key))
+
+    def generate_presigned_url(self, operation: str, *, Params, ExpiresIn):  # noqa: N803
+        self.presigned.append(Params["Key"])
+        return f"https://s3.example/{Params['Key']}?ttl={ExpiresIn}"
+
+
+def test_s3_storage_uploads_the_pdf_and_its_sidecar(tmp_path) -> None:
+    from climate_resilience.reports.storage import S3Reports
+
+    pdf = tmp_path / "job.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    pdf.with_suffix(".json").write_text("{}", encoding="utf-8")
+    client = FakeS3Client()
+    storage = S3Reports("bucket", prefix="reports", client=client)
+
+    location = storage.save("job", pdf)
+
+    assert location == "reports/job.pdf"
+    assert [key for _, _, key in client.uploads] == [
+        "reports/job.pdf",
+        "reports/job.json",
+    ]
+    assert storage.path(location) is None
+    assert "reports/job.pdf" in (storage.url(location) or "")
+
+
+def test_local_storage_returns_a_path_and_no_url(tmp_path) -> None:
+    from climate_resilience.reports.storage import LocalReports
+
+    pdf = tmp_path / "job.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    storage = LocalReports()
+
+    location = storage.save("job", pdf)
+
+    assert storage.path(location) == pdf
+    assert storage.url(location) is None

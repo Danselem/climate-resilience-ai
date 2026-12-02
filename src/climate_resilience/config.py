@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     # Report queue. Unset means the worker polls the job table directly; set
     # means SQS wakes it and the table still holds the state.
     report_queue_url: str | None = None
+    # Reports go to S3 when a bucket is configured, and to the local filesystem
+    # otherwise. Two Fargate tasks cannot share a filesystem.
+    report_bucket: str | None = None
+    report_url_ttl_seconds: int = 900
     aws_region: str = "af-south-1"
 
     rate_limit_per_minute: int = 120

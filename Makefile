@@ -1,4 +1,4 @@
-.PHONY: sync lint format test check data data-offline build boundaries wards climate mart verify all clean api ui dev up bench report worker
+.PHONY: sync lint format test check data data-offline build boundaries wards climate mart verify all clean api ui dev up image bench report worker
 
 sync:
 	uv sync --all-groups
@@ -48,6 +48,12 @@ dev:
 # The deployed shape, in containers.
 up:
 	docker compose up --build db api worker ui
+
+# ECS runs linux/amd64; a laptop on Apple silicon builds arm64 by default and
+# the task fails to start with an exec format error.
+TAG ?= 0.1.0
+image:
+	docker build --platform linux/amd64 -t crp-app:$(TAG) .
 
 ui:
 	uv run streamlit run src/climate_resilience/ui/run.py --server.port 8501

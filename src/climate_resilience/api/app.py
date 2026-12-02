@@ -93,6 +93,9 @@ def create_app(
         app.state.settings = resolved
         app.state.engine = engine or repository.make_engine(resolved.database_url)
         app.state.search = search or document_search(resolved)
+        from ..reports.storage import from_settings
+
+        app.state.reports = from_settings(resolved)
         logger.info("api ready", extra={"database": resolved.database_url})
         yield
 
@@ -319,7 +322,12 @@ def create_app(
             fail(engine, job.job_id, str(exc))
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         finish(engine, job.job_id, path)
-        return {"job_id": job.job_id, "status": "done", "artifact": str(path)}
+        return {
+            "job_id": job.job_id,
+            "status": "done",
+            "artifact": path,
+            "url": request.app.state.reports.url(path),
+        }
 
     @app.get("/reports/{job_id}", tags=["reports"], dependencies=guard)
     def report_status(request: Request, job_id: str) -> dict[str, object]:
@@ -340,8 +348,6 @@ def create_app(
 
     @app.get("/reports/{job_id}/file", tags=["reports"], dependencies=guard)
     def report_file(request: Request, job_id: str) -> FileResponse:
-        from pathlib import Path
-
         from sqlalchemy import text
 
         engine: Engine = request.app.state.engine
@@ -350,9 +356,22 @@ def create_app(
                 text("select artifact from report_job where job_id = :job_id"),
                 {"job_id": job_id},
             ).first()
-        if row is None or not row[0] or not Path(row[0]).exists():
+        if row is None or not row[0]:
             raise HTTPException(status_code=404, detail="report is not ready")
-        return FileResponse(row[0], media_type="application/pdf", filename=f"{job_id}.pdf")
+        storage = request.app.state.reports
+        local = storage.path(str(row[0]))
+        if local is not None:
+            if not local.exists():
+                raise HTTPException(status_code=404, detail="report is not ready")
+            return FileResponse(
+                str(local), media_type="application/pdf", filename=f"{job_id}.pdf"
+            )
+        presigned = storage.url(str(row[0]))
+        if presigned is None:
+            raise HTTPException(status_code=404, detail="report is not ready")
+        from fastapi.responses import RedirectResponse
+
+        return RedirectResponse(presigned, status_code=307)
 
     @app.exception_handler(Exception)
     async def unhandled(request: Request, exc: Exception) -> JSONResponse:

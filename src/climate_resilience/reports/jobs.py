@@ -113,7 +113,7 @@ def claim_one(engine: Engine, job_id: str) -> Job | None:
     return Job(row[0], row[1], row[2]) if row else None
 
 
-def finish(engine: Engine, job_id: str, artifact: Path) -> None:
+def finish(engine: Engine, job_id: str, artifact: str) -> None:
     with engine.begin() as connection:
         connection.execute(
             text(
@@ -208,7 +208,7 @@ def _renderer_hint(exc: Exception) -> str:
     )
 
 
-def process(engine: Engine, settings: Settings, job: Job) -> Path:
+def process(engine: Engine, settings: Settings, job: Job) -> str:
     """Build one report and write it, with a sidecar JSON of its envelopes.
 
     N3 asks for a p95 under 60 s. The duration is recorded in the sidecar so the
@@ -234,4 +234,6 @@ def process(engine: Engine, settings: Settings, job: Job) -> Path:
         + "\n  ]\n}\n",
         encoding="utf-8",
     )
-    return target
+    from .storage import from_settings
+
+    return from_settings(settings).save(job.job_id, target)

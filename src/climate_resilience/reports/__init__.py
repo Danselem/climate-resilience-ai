@@ -17,6 +17,7 @@ from .jobs import (
     process,
     render_pdf,
 )
+from .storage import LocalReports, ReportStorage, S3Reports, from_settings
 
 __all__ = [
     "Job",
@@ -30,4 +31,8 @@ __all__ = [
     "process",
     "render_html",
     "render_pdf",
+    "LocalReports",
+    "ReportStorage",
+    "S3Reports",
+    "from_settings",
 ]

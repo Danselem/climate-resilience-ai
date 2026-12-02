@@ -24,6 +24,10 @@ locals {
     { name = "CRP_LOG_LEVEL", value = "INFO" },
     { name = "LLM_MODELS", value = var.llm_models },
     { name = "CRP_MUNICIPALITY", value = "ethekwini" },
+    # Two tasks cannot share a filesystem, so reports go to S3 and the API
+    # redirects to a presigned URL.
+    { name = "CRP_REPORT_BUCKET", value = aws_s3_bucket.data.bucket },
+    { name = "CRP_AWS_REGION", value = var.region },
   ]
 
   common_secrets = [
@@ -88,8 +92,10 @@ resource "aws_ecs_task_definition" "worker" {
     essential = true
     command   = ["worker"]
 
-    environment = local.common_environment
-    secrets     = local.common_secrets
+    environment = concat(local.common_environment, [
+      { name = "CRP_REPORT_QUEUE_URL", value = aws_sqs_queue.reports.url },
+    ])
+    secrets = local.common_secrets
 
     logConfiguration = {
       logDriver = "awslogs"
