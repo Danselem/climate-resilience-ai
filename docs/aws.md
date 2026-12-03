@@ -28,14 +28,16 @@ a resource** — a secret value, a built image, a pipeline run, a smoke test. If
 step is an `aws create-*` call, it belongs in `infra/`, not in the script.
 
 ```bash
-./scripts/aws_deploy.sh preflight     # credentials, state, key present
-./scripts/aws_deploy.sh secret        # OpenRouter key into Secrets Manager
-./scripts/aws_deploy.sh image         # build, push, verify digest
-./scripts/aws_deploy.sh deploy        # restart, wait, poll /health
-./scripts/aws_deploy.sh data --yes    # load the mart (opens RDS briefly)
-./scripts/aws_deploy.sh smoke         # end-to-end against the ALB
-./scripts/aws_deploy.sh destroy --yes # empty ECR, then terraform destroy
+make deploy     # preflight → secret → image → deploy, tagged by commit
+make aws-data   # load the mart into RDS, then close the database
+make smoke      # end-to-end against the ALB
+make destroy    # empty ECR, then terraform destroy
 ```
+
+The same stages exist as `./scripts/aws_deploy.sh <stage>` if you want one at a
+time. The image tag is the commit, and `deploy` passes it through Terraform
+because the task definition is a resource — a `force-new-deployment` would keep
+running whatever tag the definition already had.
 
 `data` opens RDS to your current public address, loads, and closes it again even
 if a stage fails.

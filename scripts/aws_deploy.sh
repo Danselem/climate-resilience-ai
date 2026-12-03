@@ -22,7 +22,8 @@ STAGE="${1:-all}"
 CONFIRM="${2:-}"
 REGION="${AWS_REGION:-us-east-1}"
 ENVIRONMENT="${CRP_ENV:-pilot}"
-TAG="${CRP_TAG:-latest}"
+# The image tag is the commit. "latest" cannot answer "what is deployed?".
+TAG="${CRP_TAG:-$(git rev-parse --short HEAD)}"
 
 CLUSTER="crp-${ENVIRONMENT}"
 SERVICE="crp-${ENVIRONMENT}-api"
@@ -35,6 +36,9 @@ TF_ARGS=(
   -var "api_desired_count=1"
   -var "db_skip_final_snapshot=true"
   -var "bucket_force_destroy=true"
+  # Every command agrees on the tag, so a bare `terraform apply` cannot quietly
+  # put :latest back on the service.
+  -var "image_tag=${TAG}"
 )
 
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -91,10 +95,11 @@ stage_image() {
 }
 
 stage_deploy() {
-  say "deploy"
-  aws ecs update-service --region "$REGION" --cluster "$CLUSTER" \
-    --service "$SERVICE" --force-new-deployment --query 'service.serviceName' --output text \
-    | sed 's/^/  service : /'
+  say "deploy ${TAG}"
+  # The task definition is a resource, so the tag goes through Terraform; a
+  # force-new-deployment would keep running whatever the definition already said.
+  tf apply -auto-approve >/dev/null
+  echo "  task definition updated"
   echo "  waiting for stability (up to 10 minutes)"
   aws ecs wait services-stable --region "$REGION" --cluster "$CLUSTER" \
     --services "$SERVICE" || die "service did not stabilise; check the task events"

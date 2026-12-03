@@ -446,7 +446,19 @@ Ports collide, so they are configuration:
 CRP_DB_PORT=5434 CRP_API_PORT=8010 make dev
 ```
 
-`make up` runs the same stack in containers, which is the deployed shape.
+`make compose` runs the same stack in containers, which is the deployed shape.
+
+Deployment is a different language: Terraform for resources, a script for
+everything else. `make` only names the steps.
+
+```bash
+make deploy     # preflight → secret → image → deploy, tagged by commit
+make aws-data   # load the mart into RDS, then close the database
+make smoke      # end-to-end against the load balancer
+make destroy    # empty ECR, then terraform destroy
+```
+
+`make` with no argument prints these; it used to install dependencies.
 
 Streamlit over the HTTP API, so the interface cannot compute a value even by
 accident. Four views:

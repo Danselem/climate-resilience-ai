@@ -1,4 +1,22 @@
-.PHONY: sync lint format test check data data-offline build boundaries wards climate mart verify all clean api ui dev up image bench report worker
+.PHONY: help sync lint format test check data data-offline build boundaries wards climate mart verify all clean api ui dev compose deploy smoke aws-data destroy bench report worker
+
+# Default target: typing `make` should tell you what exists, not install things.
+.DEFAULT_GOAL := help
+help:
+	@echo "Local"
+	@echo "  make dev          start database, API and interface (Ctrl-C stops them)"
+	@echo "  make data         download every dataset and build the mart"
+	@echo "  make verify       catalogue checksums + independent recounts"
+	@echo "  make check        lint + tests"
+	@echo "  make compose      run the stack in containers"
+	@echo ""
+	@echo "AWS  (infra/ is Terraform; scripts/aws_deploy.sh does the rest)"
+	@echo "  make deploy       preflight, secret, image, deploy"
+	@echo "  make aws-data     load the mart into RDS, then close the database"
+	@echo "  make smoke        end-to-end checks against the load balancer"
+	@echo "  make destroy      empty ECR, then terraform destroy"
+	@echo ""
+	@echo "Ports are configuration: CRP_DB_PORT=5434 CRP_API_PORT=8010 make dev"
 
 sync:
 	uv sync --all-groups
@@ -39,23 +57,32 @@ climate:
 mart:
 	uv run climate-resilience mart
 
-# Everything: database, mart check, API, interface. Ctrl-C stops the API too.
+# Everything local: database, mart check, API, interface. Ctrl-C stops the API.
 # Ports are configuration because they collide:
 #   CRP_DB_PORT=5434 CRP_API_PORT=8010 make dev
 dev:
 	./scripts/dev.sh
 
-# The deployed shape, in containers.
-up:
+# The deployed shape, locally, in containers. Named `compose`, not `up`: "up"
+# reads like deploy, and that ambiguity is why a UI once pointed at the wrong API.
+compose:
 	docker compose up --build db api worker ui
 
-# The task definition asks for ARM64, so a native build on Apple silicon is the
-# right one and the fast one. On an Intel machine, pass PLATFORM=linux/amd64 and
-# set cpu_architecture accordingly in infra/ecs.tf.
-TAG ?= 0.1.0
-PLATFORM ?=
-image:
-	docker build $(if $(PLATFORM),--platform $(PLATFORM),) -t crp-app:$(TAG) .
+# --- AWS ---------------------------------------------------------------
+# All logic lives in scripts/aws_deploy.sh. These are the names, not the work:
+# Terraform owns resources, the script owns everything that is not a resource.
+
+deploy:
+	./scripts/aws_deploy.sh all
+
+aws-data:
+	./scripts/aws_deploy.sh data --yes
+
+smoke:
+	./scripts/aws_deploy.sh smoke
+
+destroy:
+	./scripts/aws_deploy.sh destroy --yes
 
 ui:
 	uv run streamlit run src/climate_resilience/ui/run.py --server.port 8501
