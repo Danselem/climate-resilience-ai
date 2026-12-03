@@ -321,19 +321,18 @@ output's `quality.warnings`.
 
 ## Fire
 
-- **Fire is not published.** The FIRMS client, the point-in-ward assignment and
-  the density indicator are written and tested, but the archive download stopped
-  at 2019 and the API key was rejected after about 570 windows. 569 cached
-  payloads sit in `data/raw/firms_viirs/`; no rows are in the mart, and the
-  assistant still refuses fire questions.
-- **The block is unexplained.** Either the key was rotated or NASA throttled it;
-  the client now retries 429/5xx with backoff, uses two workers instead of six,
-  and never prints the key in an error. A retry after a pause is the next step,
-  and rotating the key is the fallback.
-- **The method has limits worth stating before it is used.** A detection is not
-  a fire: one fire appears in several overpasses, small fires are missed, cloud
-  and smoke suppress detection, and the VIIRS record starts in 2012 — not 1980
-  like the climate series. A zero means no detection, not no fire.
+- **Published, with a shorter record than everything else.** VIIRS S-NPP starts
+  in 2012; the climate series start in 1980. A fire trend and a rainfall trend
+  do not cover the same period, and the envelope says so.
+- **A detection is not a fire.** One fire appears in several overpasses across a
+  day and a week, so counts overstate distinct fires. Low-confidence detections
+  are excluded, which understates small and brief fires. Neither error is
+  corrected.
+- **A zero means no detection, not no fire.** Smoke, cloud and overpass timing
+  all suppress detection. Wards with no detections are published as zero because
+  that is a real observation at this resolution, not a gap.
+- **Boundary effects are unresolved.** A fire whose detection point falls just
+  outside a ward is not counted in it, even if the fire burned inside.
 
 ## Flood
 

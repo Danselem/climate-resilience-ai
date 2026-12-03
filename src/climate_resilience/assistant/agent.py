@@ -319,7 +319,8 @@ def _register(agent: Agent[ToolDeps, Answer]) -> None:
         population_count_worldpop, flood_exposed_area_pct,
         flood_exposed_population, annual_precipitation_mm,
         max_consecutive_dry_days, hot_days_trend_per_decade,
-        precipitation_trend_per_decade, dry_days_trend_per_decade. For flood
+        precipitation_trend_per_decade, dry_days_trend_per_decade,
+        fire_detections_per_km2. For flood
         indicators, pass mechanism ("riverine" or "coastal") and
         return_period_years (10, 50 or 100). Trend indicators return a slope per
         decade with an interval; their warnings carry the Mann-Kendall p-value.

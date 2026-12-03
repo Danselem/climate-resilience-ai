@@ -411,6 +411,40 @@
       "processing_steps": [],
       "required": false,
       "artifact": null
+    },
+    {
+      "id": "firms_viirs",
+      "name": "Active fire detections, NASA FIRMS VIIRS S-NPP 375 m",
+      "role": "Observed fire detections by ward-year",
+      "source_url": "https://firms.modaps.eosdis.nasa.gov/api/",
+      "licence": "NASA FIRMS open data (NASA EOSDIS); attribution requested",
+      "version": "viirs-snpp-2012-01-01_2025-12-31",
+      "checksum": "72f6fcf0b7131c03c12618addd6dd913268b46b1b4bc603cf326ea301060b066",
+      "basis": "observation",
+      "units": "detections (points)",
+      "crs": "EPSG:4326",
+      "native_resolution": "375 m (VIIRS), one detection per overpass per fire cluster",
+      "spatial_coverage": "eThekwini bounding box, buffered 0.05 degrees",
+      "temporal_coverage": "2012-01-22 to 2025-12-30, five-day windows",
+      "time_basis": "UTC overpass time",
+      "status": "active",
+      "retrieved_at": "2026-12-03",
+      "known_gaps": [
+        "A detection is not a fire: one fire appears in several overpasses across the day and week",
+        "Low-confidence detections excluded (1,014 of 20,499); small, brief or smoky fires are missed",
+        "The record starts in 2012 with VIIRS S-NPP, not 1980 like the climate series",
+        "Detections near the boundary are assigned by point-in-polygon; a fire straddling two wards is counted once, in the ward containing its detection point"
+      ],
+      "processing_steps": [
+        "Downloaded five-day windows for the buffered municipal bounding box (the API's maximum window)",
+        "Cached each raw CSV immutably; a retry resumes rather than re-downloads",
+        "Deduplicated detections on date, time and coordinates",
+        "Filtered to nominal and high confidence (VIIRS n, h)",
+        "Assigned each detection to a ward by point-in-polygon against the 2020 ADM4 layer",
+        "Aggregated detections per ward-year and per municipal year, divided by ward area"
+      ],
+      "required": false,
+      "artifact": "processed/firms_viirs/viirs-snpp-2012-01-01_2025-12-31/detections.parquet"
     }
   ]
 }

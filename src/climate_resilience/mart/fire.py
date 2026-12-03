@@ -78,7 +78,7 @@ def build_fire_rows(
             period=Period(
                 start=date(int(record.year), 1, 1),
                 end=date(int(record.year), 12, 31),
-                basis="observed",
+                basis="observation",
             ),
             datasets=[dataset],
             quality=Quality(
@@ -93,6 +93,6 @@ def build_fire_rows(
             run=run,
         )
         row = to_row(envelope)
-        row["basis"] = "observed"
+        row["basis"] = "observation"
         rows.append(row)
     return rows

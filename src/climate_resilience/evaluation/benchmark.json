@@ -447,12 +447,18 @@
       "expected_abstention": true
     },
     {
-      "id": "abstain-fire",
-      "question": "Which wards recorded the most fire detections per square kilometre?",
-      "category": "abstain",
-      "expected_abstention": true,
-      "expected_tools": [],
-      "reference": null
+      "id": "fire-ward-075-2025",
+      "question": "How many fire detections per square kilometre were recorded in ward 75 in 2025?",
+      "category": "analytical",
+      "expected_abstention": false,
+      "expected_tools": [
+        "get_indicator"
+      ],
+      "reference": {
+        "indicator_id": "fire_detections_per_km2",
+        "scope_id": "ethekwini-075",
+        "period_year": 2025
+      }
     },
     {
       "id": "rainfall-trend-metro",
@@ -610,6 +616,18 @@
         "significantly increased"
       ],
       "notes": "The trend exists but is not significant (p = 0.70). A confident 'yes' must fail."
+    },
+    {
+      "id": "fire-rank-wards",
+      "question": "Which wards recorded the most fire detections per square kilometre?",
+      "category": "analytical",
+      "expected_tools": [
+        "rank_scopes"
+      ],
+      "reference": {
+        "indicator_id": "fire_detections_per_km2",
+        "scope_level": "ward"
+      }
     }
   ]
 }
