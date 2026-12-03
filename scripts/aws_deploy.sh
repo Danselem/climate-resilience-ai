@@ -54,8 +54,6 @@ require_state() {
   BUCKET="$(out data_bucket)"
   SECRET_ARN="$(out openrouter_secret)"
   DB_SECRET_ARN="$(out database_url_secret)"
-  API_KEY="$(aws secretsmanager get-secret-value --region "$REGION" \
-    --secret-id "$(out api_key_secret)" --query SecretString --output text)"
 }
 
 stage_preflight() {
@@ -159,6 +157,8 @@ with engine.connect() as connection:
 stage_smoke() {
   say "smoke"
   require_state
+  API_KEY="$(aws secretsmanager get-secret-value --region "$REGION" \
+    --secret-id "$(out api_key_secret)" --query SecretString --output text)"
   local health
   health="$(curl -s "${API}/health")"
   echo "  health   : $health"
@@ -202,9 +202,11 @@ stage_destroy() {
   say "emptying ECR (a repository with images refuses to delete)"
   local repo
   repo="$(echo "${ECR}" | cut -d/ -f2)"
-  aws ecr batch-delete-image --region "$REGION" --repository-name "$repo" \
-    --image-ids "$(aws ecr list-images --region "$REGION" --repository-name "$repo" \
-      --query 'imageIds' --output json)" >/dev/null 2>&1 || true
+  aws ecr delete-repository --region "$REGION" --repository-name "$repo" \
+    --force --query 'repository.repositoryName' --output text 2>/dev/null || true
+  # Terraform will now fail to find it, which is what we want: nothing left to
+  # bill for. The state entry is removed on the next apply."
+
   say "terraform destroy"
   tf destroy -auto-approve
 }
