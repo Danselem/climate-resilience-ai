@@ -7,6 +7,32 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A fresh checkout has no data/: it is gitignored, and the download is a
+    # manual, network-dependent step. Point the app at an empty directory so a
+    # test that quietly depends on a built mart fails here instead of passing on
+    # a developer's machine and failing on every push.
+    env:
+      CRP_DATA_DIR: ${{ runner.temp }}/data
+      CRP_DATABASE_URL: sqlite:///${{ runner.temp }}/data/mart.db
+      CRP_DOCUMENTS_DSN: postgresql://crp:crp@localhost:5432/crp
+
+    services:
+      # pgvector for the document-store tests, which skip when it is absent.
+      # Postgres on its own is enough to exercise the schema and SQL.
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: crp
+          POSTGRES_PASSWORD: crp
+          POSTGRES_DB: crp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,13 +47,13 @@ jobs:
       - name: Lint
         run: uv run ruff check .
 
-      - name: Test
-        run: uv run pytest
-
+      # One run, not two. The suite used to execute twice — once plain, once for
+      # coverage — which doubled the job time and the chance of a flake.
+      #
       # N15: >= 80% on the packages that compute published numbers. The rest of
       # the codebase is not gated, because the API and UI are covered by
       # contract tests rather than line coverage.
-      - name: Coverage gate
+      - name: Test and coverage gate
         run: >
           uv run pytest
           --cov=climate_resilience.indicators
@@ -35,9 +61,9 @@ jobs:
           --cov-report=term-missing
           --cov-fail-under=80
 
-      # The pipeline itself needs network data, so it is exercised manually
-      # (make boundaries && make climate && make mart && make verify) and the
-      # resulting manifests are committed for review. CI asserts the code, not
-      # a live download.
+      # The pipeline itself needs network data, so it is exercised manually and
+      # the resulting manifests are committed for review. CI asserts the code,
+      # not a live download — but it does assert that the code works with no
+      # data present, which is the condition a fresh clone is in.
       - name: Catalogue is coherent
         run: uv run climate-resilience catalogue
