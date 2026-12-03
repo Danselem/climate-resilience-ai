@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-label="Gold set results: 25 of 27 analytical, 8 of 8 document, 10 of 10 abstain, 8 of 8 adversarial">
+  <style>
+    .t { font-family: "Public Sans", Helvetica, Arial, sans-serif; fill: #15191B; font-size: 12px; }
+    .h { font-family: "Public Sans", Helvetica, Arial, sans-serif; fill: #15191B; font-size: 13px; font-weight: 600; }
+    .m { font-family: "IBM Plex Mono", ui-monospace, monospace; fill: #5F6660; font-size: 11px; }
+    .track { fill: #E4E6E1; }
+    .full { fill: #0E5A6B; }
+    .part { fill: #B07A1E; }
+  </style>
+
+  <text class="h" x="24" y="28">53 gold-set items, 51 passed</text>
+
+  <text class="t" x="24" y="70">analytical</text>
+  <rect class="track" x="150" y="58" width="420" height="16"/>
+  <rect class="part" x="150" y="58" width="420" height="16" opacity="0"/>
+  <rect class="full" x="150" y="58" width="388.9" height="16"/>
+  <rect class="part" x="538.9" y="58" width="31.1" height="16"/>
+  <text class="m" x="580" y="70">25/27</text>
+
+  <text class="t" x="24" y="110">document</text>
+  <rect class="track" x="150" y="98" width="420" height="16"/>
+  <rect class="full" x="150" y="98" width="420" height="16"/>
+  <text class="m" x="580" y="110">8/8</text>
+
+  <text class="t" x="24" y="150">abstain</text>
+  <rect class="track" x="150" y="138" width="420" height="16"/>
+  <rect class="full" x="150" y="138" width="420" height="16"/>
+  <text class="m" x="580" y="150">10/10</text>
+
+  <text class="t" x="24" y="190">adversarial</text>
+  <rect class="track" x="150" y="178" width="420" height="16"/>
+  <rect class="full" x="150" y="178" width="420" height="16"/>
+  <text class="m" x="580" y="190">8/8</text>
+
+  <text class="m" x="24" y="238">p50 2.26 s · p95 4.15 s · $0.000191 per question</text>
+  <text class="m" x="24" y="258">two failures: request-limit aborts on trend questions, not wrong values</text>
+  <rect class="full" x="24" y="266" width="10" height="10"/>
+  <text class="m" x="40" y="275">passed</text>
+  <rect class="part" x="100" y="266" width="10" height="10"/>
+  <text class="m" x="116" y="275">failed</text>
+</svg>

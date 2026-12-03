@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" width="980" height="460" role="img" aria-label="Architecture: sources, ingestion, two stores, tools, assistant and interfaces">
+  <style>
+    .box { fill: #F6F7F4; stroke: #C7CBC3; stroke-width: 1.2; }
+    .store { fill: #EAF0F1; stroke: #0E5A6B; stroke-width: 1.4; }
+    .agent { fill: #FDF3EE; stroke: #A6361C; stroke-width: 1.4; }
+    .t { font-family: "Public Sans", Helvetica, Arial, sans-serif; fill: #15191B; font-size: 12px; }
+    .h { font-family: "Public Sans", Helvetica, Arial, sans-serif; fill: #15191B; font-size: 13px; font-weight: 600; }
+    .m { font-family: "IBM Plex Mono", ui-monospace, monospace; fill: #5F6660; font-size: 10px; }
+    .l { stroke: #5F6660; stroke-width: 1.2; fill: none; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5F6660"/>
+    </marker>
+  </defs>
+
+  <text class="h" x="30" y="30">Sources</text>
+  <rect class="box" x="30" y="42" width="150" height="86"/>
+  <text class="t" x="44" y="64">geoBoundaries</text>
+  <text class="t" x="44" y="82">ERA5 / Open-Meteo</text>
+  <text class="t" x="44" y="100">WorldPop · Aqueduct</text>
+  <text class="t" x="44" y="118">FIRMS · Census</text>
+
+  <text class="h" x="230" y="30">Ingestion</text>
+  <rect class="box" x="230" y="42" width="150" height="86"/>
+  <text class="t" x="244" y="64">fetch · verify</text>
+  <text class="t" x="244" y="82">catalogue</text>
+  <text class="t" x="244" y="100">checksums</text>
+  <text class="m" x="244" y="118">raw inputs immutable</text>
+
+  <text class="h" x="430" y="30">Two stores, never merged</text>
+  <rect class="store" x="430" y="42" width="200" height="86"/>
+  <text class="t" x="444" y="64">Indicator mart</text>
+  <text class="m" x="444" y="82">3,831 rows · exact keys</text>
+  <text class="m" x="444" y="98">evidence envelope per row</text>
+  <text class="m" x="444" y="114">PostGIS / Postgres</text>
+
+  <rect class="store" x="650" y="42" width="200" height="86"/>
+  <text class="t" x="664" y="64">Document index</text>
+  <text class="m" x="664" y="82">156 chunks · similarity</text>
+  <text class="m" x="664" y="98">pgvector · bge-base</text>
+  <text class="m" x="664" y="114">prose only, never numbers</text>
+
+  <text class="h" x="430" y="180">Typed tools — one implementation</text>
+  <rect class="box" x="430" y="192" width="420" height="52"/>
+  <text class="t" x="444" y="214">get_indicator · rank_scopes · coverage · explain · search_documents</text>
+  <text class="m" x="444" y="232">read-only · bounded inputs · typed failures, never exceptions</text>
+
+  <text class="h" x="430" y="286">Assistant (OpenRouter)</text>
+  <rect class="agent" x="430" y="298" width="200" height="72"/>
+  <text class="t" x="444" y="320">selects tools, restates</text>
+  <text class="m" x="444" y="338">budget: 4 requests, 5 calls</text>
+  <text class="m" x="444" y="354">cannot calculate</text>
+
+  <text class="h" x="660" y="286">Guard + post-checks</text>
+  <rect class="box" x="660" y="298" width="200" height="72"/>
+  <text class="m" x="674" y="320">refusals before any token</text>
+  <text class="m" x="674" y="336">no evidence → refusal</text>
+  <text class="m" x="674" y="352">claim vs its own evidence</text>
+
+  <text class="h" x="30" y="430">Interfaces</text>
+  <rect class="box" x="30" y="340" width="340" height="52"/>
+  <text class="t" x="44" y="362">HTTP API · Streamlit · PDF report</text>
+  <text class="m" x="44" y="380">same tools as the assistant · citations from evidence</text>
+
+  <path class="l" d="M 180 85 L 226 85"/>
+  <path class="l" d="M 380 85 L 426 85"/>
+  <path class="l" d="M 530 128 L 530 188"/>
+  <path class="l" d="M 750 128 L 750 188"/>
+  <path class="l" d="M 640 244 L 640 294"/>
+  <path class="l" d="M 630 334 L 656 334"/>
+  <path class="l" d="M 430 334 L 370 334 L 370 340"/>
+  <path class="l" d="M 200 340 L 200 132"/>
+</svg>
