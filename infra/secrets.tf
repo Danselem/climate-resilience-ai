@@ -1,6 +1,6 @@
 resource "aws_secretsmanager_secret" "database" {
   name                    = "crp-${var.environment}-database"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "database" {
@@ -18,7 +18,7 @@ resource "aws_secretsmanager_secret_version" "database" {
 # the URL is stored rather than assembled from parts at start-up.
 resource "aws_secretsmanager_secret" "database_url" {
   name                    = "crp-${var.environment}-database-url"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "database_url" {
@@ -38,12 +38,12 @@ resource "aws_secretsmanager_secret_version" "database_url" {
 # of the state file.
 resource "aws_secretsmanager_secret" "openrouter" {
   name                    = "crp-${var.environment}-openrouter"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret" "api_key" {
   name                    = "crp-${var.environment}-api-key"
-  recovery_window_in_days = 7
+  recovery_window_in_days = 0
 }
 
 resource "random_password" "api_key" {

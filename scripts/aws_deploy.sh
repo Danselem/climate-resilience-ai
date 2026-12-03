@@ -148,7 +148,7 @@ with engine.connect() as connection:
   done
 
   say "loading the mart (10 stages, several minutes)"
-  for stage in wards climate mart precip precipitation exposure flood flood-exposure trends; do
+  for stage in wards climate mart precip precipitation exposure flood flood-exposure fire-density trends; do
     printf '  %-16s' "$stage"
     CRP_DATABASE_URL="$db_url" CRP_DOCUMENTS_DSN="$db_url" \
       uv run climate-resilience "$stage" >/dev/null
