@@ -17,3 +17,9 @@ db_ingress_cidrs       = []
 api_desired_count = 2
 image_tag         = "latest"
 alarm_email       = ""
+
+# For a time-boxed demo: no final snapshot, bucket can be destroyed, one API task.
+# ~$0.60 for six hours. Destroy the same day; see docs/aws.md.
+# db_skip_final_snapshot = true
+# bucket_force_destroy  = true
+# api_desired_count     = 1

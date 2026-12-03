@@ -35,6 +35,9 @@ Use these packages where needed; do not add a framework or dependency without a 
 6. Add tests with known reference values and edge cases as each component is built. Run the relevant tests after every change.
 7. Update README and `.env.example` when setup, commands or configuration change. Do not claim a feature or dataset works until it has been exercised.
 
+## Infrastructure
+- Terraform (`infra/`) owns cloud resources. A shell script (`scripts/aws_deploy.sh`) owns everything that is not a resource: secrets, images, data loads, smoke tests, teardown. Do not add `aws create-*` calls to the script, and do not put data or build artefacts in Terraform.
+
 ## Validation
 - Run `uv run pytest` and `uv run ruff check .` before considering a change complete.
 - Test ingestion, schema/CRS/units, geometry validity, missing values and temporal coverage.

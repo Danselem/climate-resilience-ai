@@ -91,3 +91,15 @@ variable "alarm_email" {
   type        = string
   default     = ""
 }
+
+variable "db_skip_final_snapshot" {
+  description = "Skip the final snapshot on destroy. True for a time-boxed demo: a snapshot costs ~$2/month and outlives the stack."
+  type        = bool
+  default     = false
+}
+
+variable "bucket_force_destroy" {
+  description = "Allow destroy to delete bucket contents. Safe here: the bucket holds raw inputs and regenerable reports."
+  type        = bool
+  default     = false
+}

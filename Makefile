@@ -49,11 +49,13 @@ dev:
 up:
 	docker compose up --build db api worker ui
 
-# ECS runs linux/amd64; a laptop on Apple silicon builds arm64 by default and
-# the task fails to start with an exec format error.
+# The task definition asks for ARM64, so a native build on Apple silicon is the
+# right one and the fast one. On an Intel machine, pass PLATFORM=linux/amd64 and
+# set cpu_architecture accordingly in infra/ecs.tf.
 TAG ?= 0.1.0
+PLATFORM ?=
 image:
-	docker build --platform linux/amd64 -t crp-app:$(TAG) .
+	docker build $(if $(PLATFORM),--platform $(PLATFORM),) -t crp-app:$(TAG) .
 
 ui:
 	uv run streamlit run src/climate_resilience/ui/run.py --server.port 8501

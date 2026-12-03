@@ -27,7 +27,8 @@ resource "aws_ecr_lifecycle_policy" "app" {
 }
 
 resource "aws_s3_bucket" "data" {
-  bucket = "crp-${var.environment}-${data.aws_caller_identity.current.account_id}"
+  bucket        = "crp-${var.environment}-${data.aws_caller_identity.current.account_id}"
+  force_destroy = var.bucket_force_destroy
 }
 
 data "aws_caller_identity" "current" {}

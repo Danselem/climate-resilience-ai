@@ -92,6 +92,10 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = resolved
         app.state.engine = engine or repository.make_engine(resolved.database_url)
+        # A fresh database has no tables, and /health queries one. Creating the
+        # schema at start-up is what makes an empty database a "0 rows" answer
+        # instead of a 500 that fails the load balancer's health check.
+        repository.ensure_schema(app.state.engine)
         app.state.search = search or document_search(resolved)
         from ..reports.storage import from_settings
 

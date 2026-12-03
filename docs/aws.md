@@ -21,6 +21,25 @@ an AWS account, so no smoke test has been run and the cost table is an estimate.
 | CloudWatch | Log groups, four alarms, SNS topic |
 | IAM | Execution role for pulling and logging; task role for its own data |
 
+## Division of labour
+
+**Terraform owns resources. `scripts/aws_deploy.sh` owns everything that is not
+a resource** — a secret value, a built image, a pipeline run, a smoke test. If a
+step is an `aws create-*` call, it belongs in `infra/`, not in the script.
+
+```bash
+./scripts/aws_deploy.sh preflight     # credentials, state, key present
+./scripts/aws_deploy.sh secret        # OpenRouter key into Secrets Manager
+./scripts/aws_deploy.sh image         # build, push, verify digest
+./scripts/aws_deploy.sh deploy        # restart, wait, poll /health
+./scripts/aws_deploy.sh data --yes    # load the mart (opens RDS briefly)
+./scripts/aws_deploy.sh smoke         # end-to-end against the ALB
+./scripts/aws_deploy.sh destroy --yes # empty ECR, then terraform destroy
+```
+
+`data` opens RDS to your current public address, loads, and closes it again even
+if a stage fails.
+
 ## Apply
 
 ```bash
@@ -31,7 +50,9 @@ terraform plan -out pilot.tfplan
 terraform apply pilot.tfplan
 ```
 
-Then, before the services can start:
+Then `./scripts/aws_deploy.sh secret image deploy`.
+
+The manual version, for reference:
 
 ```bash
 # 1. The application's model key. Terraform creates the secret empty on purpose:

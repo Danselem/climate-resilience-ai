@@ -50,6 +50,9 @@ create index if not exists ix_document_chunk_embedding
 
 
 def connect(dsn: str) -> psycopg.Connection:
+    # The mart uses SQLAlchemy URLs ("postgresql+psycopg://"); psycopg wants the
+    # plain form. Accept both rather than making every caller translate.
+    dsn = dsn.replace("+psycopg", "")
     connection = psycopg.connect(dsn, row_factory=dict_row)
     # A fresh database has no vector type, and registering it before creating
     # the extension fails with "vector type not found" — which is what a new

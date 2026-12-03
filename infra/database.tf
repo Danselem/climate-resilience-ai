@@ -44,8 +44,8 @@ resource "aws_db_instance" "main" {
   auto_minor_version_upgrade = true
   apply_immediately          = true
   deletion_protection        = false
-  skip_final_snapshot        = false
-  final_snapshot_identifier  = "crp-${var.environment}-final"
+  skip_final_snapshot        = var.db_skip_final_snapshot
+  final_snapshot_identifier  = var.db_skip_final_snapshot ? null : "crp-${var.environment}-final"
 
   performance_insights_enabled = false
 
